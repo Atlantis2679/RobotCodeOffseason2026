@@ -26,7 +26,7 @@ public class Index extends SubsystemBase{
     }
 
     public void periodic() {
-        logFieldsTable.recordOutput("Current command: ",
+        logFieldsTable.recordOutput("Current Command",
             getCurrentCommand() != null? getCurrentCommand().getName() : "None");
     }
 
