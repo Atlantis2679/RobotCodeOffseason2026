@@ -24,17 +24,18 @@ public class Flywheel extends SubsystemBase {
 
     private final Bounds<VoltageUnit, Voltage> voltageBounds = new Bounds<VoltageUnit, Voltage>(MAX_VOLTAGE.unaryMinus(), MAX_VOLTAGE);
     private final Bounds<AngularVelocityUnit, AngularVelocity> velocityBounds =
-        new Bounds<AngularVelocityUnit, AngularVelocity>(MAX_VELOCITY.unaryMinus(), MAX_VELOCITY);
+        new Bounds<AngularVelocityUnit, AngularVelocity>(RPM.zero(), MAX_VELOCITY);
 
     private Voltage desiredVoltage = Volts.zero();
     private AngularVelocity desiredVelocity = RPM.zero(); 
 
     public Flywheel() {}
 
+    @Override
     public void periodic() {
         logFieldsTable.recordOutput("Desired Voltage", desiredVoltage);
         logFieldsTable.recordOutput("Desired Velocity", desiredVelocity);
-        logFieldsTable.recordOutput("Current command: ",
+        logFieldsTable.recordOutput("Current Command",
             getCurrentCommand() != null? getCurrentCommand().getName() : "None");
     }
 
@@ -42,6 +43,7 @@ public class Flywheel extends SubsystemBase {
         voltage = voltageBounds.clamp(voltage);
         io.setOpenLoopVoltage(voltage);
         desiredVoltage = voltage;
+        desiredVelocity = RPM.zero();
     }
 
     public void stop() {
@@ -52,6 +54,7 @@ public class Flywheel extends SubsystemBase {
         velocity = velocityBounds.clamp(velocity);
         io.setVelocity(velocity);
         desiredVelocity = velocity;
+        desiredVoltage = Volts.zero();
     }
 
     public AngularVelocity getVelocity() {

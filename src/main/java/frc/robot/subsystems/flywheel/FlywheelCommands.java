@@ -1,5 +1,6 @@
 package frc.robot.subsystems.flywheel;
 
+import static edu.wpi.first.units.Units.RPM;
 import static edu.wpi.first.units.Units.Volts;
 import static frc.robot.subsystems.flywheel.FlywheelConstants.MAX_VOLTAGE;
 
@@ -35,21 +36,26 @@ public class FlywheelCommands {
             .finallyDo(flywheel::stop).withName("reachVelocity");
     }
 
-    public Command manualController(DoubleSupplier precentageVoltage) {
+    public Command manualController(DoubleSupplier percentageVoltage) {
         return flywheel.run(() -> {
-            flywheel.setVoltage(MAX_VOLTAGE.times(precentageVoltage.getAsDouble()));
+            flywheel.setVoltage(MAX_VOLTAGE.times(percentageVoltage.getAsDouble()));
         }).finallyDo(flywheel::stop).withName("manualController");
     }
 
     private Command executeSysID() {
         return Commands.sequence(
             Commands.runOnce(() -> SignalLogger.start()),
+            flywheel.runOnce(flywheel::stop),
+            Commands.waitUntil(() -> flywheel.isAtVelocity(RPM.zero())),
             sysIdRoutine.quasistatic(SysIdRoutine.Direction.kForward),
+            Commands.waitUntil(() -> flywheel.isAtVelocity(RPM.zero())),
             sysIdRoutine.quasistatic(SysIdRoutine.Direction.kReverse),
+            Commands.waitUntil(() -> flywheel.isAtVelocity(RPM.zero())),
             sysIdRoutine.dynamic(SysIdRoutine.Direction.kForward),
+            Commands.waitUntil(() -> flywheel.isAtVelocity(RPM.zero())),
             sysIdRoutine.dynamic(SysIdRoutine.Direction.kReverse),
-            Commands.runOnce(() -> SignalLogger.stop())
-        ).withName("sysID");
+            Commands.waitUntil(() -> flywheel.isAtVelocity(RPM.zero()))
+        ).finallyDo(SignalLogger::stop).withName("sysID");
     }
 
     private TunableCommand tunableSetVoltage() {

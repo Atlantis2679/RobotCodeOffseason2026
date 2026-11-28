@@ -9,9 +9,12 @@ import static frc.robot.subsystems.flywheel.FlywheelConstants.*;
 import com.ctre.phoenix6.configs.MotorOutputConfigs;
 import com.ctre.phoenix6.configs.Slot0Configs;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
+import com.ctre.phoenix6.controls.Follower;
 import com.ctre.phoenix6.controls.VelocityVoltage;
 import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.TalonFX;
+import com.ctre.phoenix6.signals.InvertedValue;
+import com.ctre.phoenix6.signals.MotorAlignmentValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 
 import edu.wpi.first.units.measure.Angle;
@@ -50,6 +53,8 @@ public class FlywheelIOTalonFX extends FlywheelIO {
 
         motorConfig.Feedback.SensorToMechanismRatio = GEAR_RATIO;
 
+        motorConfig.MotorOutput.Inverted = InvertedValue.CounterClockwise_Positive;
+
         motorSlot0Configs = motorConfig.Slot0;
         motorSlot0Configs.kS = kS;
         motorSlot0Configs.kV = kV;
@@ -59,6 +64,11 @@ public class FlywheelIOTalonFX extends FlywheelIO {
         PhoenixUtils.tryUntilOk(5, () -> motor2.getConfigurator().apply(motorConfig));
         PhoenixUtils.tryUntilOk(5, () -> motor3.getConfigurator().apply(motorConfig));
         PhoenixUtils.tryUntilOk(5, () -> motor4.getConfigurator().apply(motorConfig));
+
+        int leaderId = motor1.getDeviceID();
+        motor2.setControl(new Follower(leaderId, MotorAlignmentValue.Aligned));
+        motor3.setControl(new Follower(leaderId, MotorAlignmentValue.Aligned));
+        motor4.setControl(new Follower(leaderId, MotorAlignmentValue.Aligned));
     }
 
     @Override
@@ -84,16 +94,10 @@ public class FlywheelIOTalonFX extends FlywheelIO {
     @Override
     public void setVelocity(AngularVelocity velocity) {
         motor1.setControl(velocityControl.withVelocity(velocity));
-        motor2.setControl(velocityControl.withVelocity(velocity));
-        motor3.setControl(velocityControl.withVelocity(velocity));
-        motor4.setControl(velocityControl.withVelocity(velocity));
     }
 
     @Override
     public void setOpenLoopVoltage(Voltage voltage) {
         motor1.setControl(voltageOut.withOutput(voltage));
-        motor2.setControl(voltageOut.withOutput(voltage));
-        motor3.setControl(voltageOut.withOutput(voltage));
-        motor4.setControl(voltageOut.withOutput(voltage));
     }
 }
