@@ -10,7 +10,7 @@ import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Robot;
 import frc.robot.subsystems.slaptake.io.SlaptakeIO;
-import frc.robot.subsystems.slaptake.io.SlaptakeIOTalon;
+import frc.robot.subsystems.slaptake.io.SlaptakeIOTalonFX;
 import frc.robot.subsystems.slaptake.io.SlaptakeIOSim;
 import team2679.atlantiskit.logfields.LogFieldsTable;
 import team2679.atlantiskit.tunables.extensions.TunableArmFeedforward;
@@ -22,7 +22,7 @@ import static frc.robot.subsystems.slaptake.SlaptakeConstants.*;
 public class Slaptake extends SubsystemBase{
     private LogFieldsTable logFieldsTable = new LogFieldsTable(getName());
     private SlaptakeIO io = Robot.isReal() ?
-                            new SlaptakeIOTalon(logFieldsTable) :
+                            new SlaptakeIOTalonFX(logFieldsTable) :
                             new SlaptakeIOSim(logFieldsTable);
     private TunableArmFeedforward feedforward = new TunableArmFeedforward(KS, KG, KV);
     private TunableTrapezoidProfile trapezoidProfile = new TunableTrapezoidProfile(

@@ -30,6 +30,7 @@ import frc.robot.subsystems.hood.Hood;
 import frc.robot.subsystems.index.Index;
 import frc.robot.subsystems.poseestimation.PoseEstimator;
 import frc.robot.subsystems.roller.Roller;
+import frc.robot.subsystems.slaptake.Slaptake;
 import frc.robot.subsystems.swerve.Swerve;
 import frc.robot.subsystems.swerve.SwerveCommands;
 import frc.robot.subsystems.swerve.SwerveConstants.PathPlanner;
@@ -44,7 +45,7 @@ import team2679.atlantiskit.valueholders.DoubleHolder;
 
 public class RobotContainer {
     private final Swerve swerve = new Swerve();
-    private final Fourbar fourbar = new Fourbar();
+    private final Slaptake slaptake = new Slaptake();
     private final Roller roller = new Roller();
     private final Index index = new Index();
     private final Hood hood = new Hood();
@@ -53,7 +54,7 @@ public class RobotContainer {
     private final Vision vision = new Vision();
 
     private final SwerveCommands swerveCommands = new SwerveCommands(swerve);
-    private final AllCommands allCommands = new AllCommands(fourbar, roller, flywheel, hood, index);
+    private final AllCommands allCommands = new AllCommands(slaptake, roller, flywheel, hood, index);
 
     private final PowerDistribution pdh = new PowerDistribution();
     private final NaturalXboxController driverController = new NaturalXboxController(RobotMap.Controllers.DRIVER_PORT); private final NaturalXboxController operatorController = new NaturalXboxController(

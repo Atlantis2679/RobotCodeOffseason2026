@@ -13,11 +13,11 @@ import frc.robot.RobotMap;
 import frc.robot.utils.PhoenixUtils;
 import team2679.atlantiskit.logfields.LogFieldsTable;
 
-public class IndexIOTalon extends IndexIO{
+public class IndexIOTalonFX extends IndexIO{
     private TalonFX feederMotor = new TalonFX(RobotMap.CANBUS.FEEDER_ID);    
     private TalonFX hopperMotor = new TalonFX(RobotMap.CANBUS.HOPPER_ID);
     
-    public IndexIOTalon(LogFieldsTable fieldsTable){
+    public IndexIOTalonFX(LogFieldsTable fieldsTable){
         super(fieldsTable);
 
         TalonFXConfiguration feederConfig = new TalonFXConfiguration();

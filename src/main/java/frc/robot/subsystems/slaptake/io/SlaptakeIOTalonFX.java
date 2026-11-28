@@ -19,13 +19,13 @@ import static edu.wpi.first.units.Units.Rotations;
 import static edu.wpi.first.units.Units.Volts;
 import static frc.robot.subsystems.slaptake.SlaptakeConstants.*;
 
-public class SlaptakeIOTalon extends SlaptakeIO {
+public class SlaptakeIOTalonFX extends SlaptakeIO {
     private TalonFX motor = new TalonFX(RobotMap.CANBUS.FOURBAR_ID);
     private DutyCycleEncoder encoder = new DutyCycleEncoder(RobotMap.DIO.SLAPTAKE_ENCODER_ID);
     private VoltageOut voltageControl = new VoltageOut(Volts.zero());
     private StatusCode statusCode;
     
-    public SlaptakeIOTalon(LogFieldsTable logFieldsTable){
+    public SlaptakeIOTalonFX(LogFieldsTable logFieldsTable){
         super(logFieldsTable);
         TalonFXConfiguration config = new TalonFXConfiguration();
         config.CurrentLimits.SupplyCurrentLimit = CURRENT_LIMIT.in(Amps);

@@ -9,14 +9,14 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Robot;
 import frc.robot.subsystems.roller.io.RollerIO;
 import frc.robot.subsystems.roller.io.RollerIOSim;
-import frc.robot.subsystems.roller.io.RollerIOTalon;
+import frc.robot.subsystems.roller.io.RollerIOTalonFX;
 import frc.robot.utils.MathUtils.Bounds;
 import team2679.atlantiskit.logfields.LogFieldsTable;
 import static frc.robot.subsystems.roller.RollerConstants.*;
 
 public class Roller extends SubsystemBase {
     private final LogFieldsTable logFieldsTable = new LogFieldsTable("Rolelr");
-    private final RollerIO io = Robot.isReal() ? new RollerIOTalon(logFieldsTable) : new RollerIOSim(logFieldsTable);
+    private final RollerIO io = Robot.isReal() ? new RollerIOTalonFX(logFieldsTable) : new RollerIOSim(logFieldsTable);
 
     private final Bounds<VoltageUnit, Voltage> rollerVoltageBounds = new Bounds<>(MAX_VOLTAGE.unaryMinus(), MAX_VOLTAGE);
 
