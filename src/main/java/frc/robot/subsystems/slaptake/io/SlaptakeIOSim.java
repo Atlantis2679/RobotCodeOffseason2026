@@ -25,7 +25,7 @@ public class SlaptakeIOSim extends SlaptakeIO {
 
     @Override
     protected boolean isEncoderConnected() {
-        return false;
+        return true;
     }
 
     @Override

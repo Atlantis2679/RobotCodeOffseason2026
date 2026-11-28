@@ -49,8 +49,12 @@ public class SlaptakeCommands {
                 Degrees.of(referenceState.get().position),
                 DegreesPerSecond.of(referenceState.get().velocity),
                 true);
-
-            slaptake.setVoltage(voltage);
+            
+            if (slaptake.isEncoderConnected()) {
+                slaptake.setVoltage(voltage);
+            } else {
+                slaptake.setVoltage(Volts.zero());
+            }
         })).finallyDo(slaptake::stop).withName("moveToAngle");
     }
 

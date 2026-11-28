@@ -33,7 +33,7 @@ public final class RobotMap {
   public static final class CANBUS {
     public static final int ROLLER_ID = 0;
 
-    public static final int FOURBAR_ID = 0;
+    public static final int SLAPTAKE_ID = 0;
 
     public static final int FLYWHEEL1_ID = 0;
     public static final int FLYWHEEL2_ID = 0;

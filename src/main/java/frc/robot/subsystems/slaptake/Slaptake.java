@@ -4,6 +4,7 @@ import edu.wpi.first.math.controller.PIDController;
 import edu.wpi.first.math.filter.Debouncer;
 import edu.wpi.first.math.trajectory.TrapezoidProfile;
 import edu.wpi.first.math.trajectory.TrapezoidProfile.State;
+import edu.wpi.first.units.AngleUnit;
 import edu.wpi.first.units.VoltageUnit;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.AngularVelocity;
@@ -26,6 +27,7 @@ import static edu.wpi.first.units.Units.DegreesPerSecond;
 import static edu.wpi.first.units.Units.DegreesPerSecondPerSecond;
 import static edu.wpi.first.units.Units.Radians;
 import static edu.wpi.first.units.Units.RadiansPerSecond;
+import static edu.wpi.first.units.Units.Rotations;
 import static edu.wpi.first.units.Units.Seconds;
 import static edu.wpi.first.units.Units.Volts;
 import static frc.robot.subsystems.slaptake.SlaptakeConstants.*;
@@ -47,9 +49,10 @@ public class Slaptake extends SubsystemBase{
     private Voltage desiredVoltage = Volts.zero();
 
     public Slaptake() {
+        rotationalSensorHelper.enableContinuousWrap(new Bounds<AngleUnit,Angle>(Rotations.zero(), Rotations.one()));
         PeriodicAlertsGroup.defaultInstance.addWarningAlert(
             () -> "Slaptake encoder disconnected!",
-            this::isEncoderConnected);
+            () -> !this.isEncoderConnected());
     }
 
     @Override
