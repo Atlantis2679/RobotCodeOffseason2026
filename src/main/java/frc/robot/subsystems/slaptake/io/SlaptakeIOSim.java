@@ -24,5 +24,10 @@ public class SlaptakeIOSim extends SlaptakeIO {
     }
 
     @Override
+    protected boolean isEncoderConnected() {
+        return false;
+    }
+
+    @Override
     public void setVoltage(Voltage voltage) {}
 }

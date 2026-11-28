@@ -1,13 +1,16 @@
 package frc.robot.subsystems.slaptake;
 
+import static frc.robot.Constants.ROBOT_PERIOD;
+
 import edu.wpi.first.units.Units;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.AngularAcceleration;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
+import edu.wpi.first.units.measure.Time;
 import edu.wpi.first.units.measure.Voltage;
 
-public class SlaptakeConstants {
+public final class SlaptakeConstants {
     public static final Current CURRENT_LIMIT = Units.Amps.of(50);
     public static final Voltage MAX_VOLTAGE = Units.Volts.of(12);
 
@@ -28,4 +31,6 @@ public class SlaptakeConstants {
 
     public static final Angle CLOSE_ANGLE = Units.Degrees.of(0);
     public static final Angle OPEN_ANGLE = Units.Degrees.of(0);
+
+    public static final Time ENCODER_CONNECTED_DEBOUNCE_TIME = ROBOT_PERIOD.times(5);
 }

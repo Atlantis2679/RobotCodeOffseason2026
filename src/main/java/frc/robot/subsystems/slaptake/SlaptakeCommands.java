@@ -4,7 +4,7 @@ import static edu.wpi.first.units.Units.Degrees;
 import static edu.wpi.first.units.Units.DegreesPerSecond;
 import static edu.wpi.first.units.Units.RPM;
 import static edu.wpi.first.units.Units.Volts;
-import static frc.robot.subsystems.flywheel.FlywheelConstants.MAX_VOLTAGE;
+import static frc.robot.subsystems.slaptake.SlaptakeConstants.MAX_VOLTAGE;
 import static frc.robot.subsystems.slaptake.SlaptakeConstants.CLOSE_ANGLE;
 import static frc.robot.subsystems.slaptake.SlaptakeConstants.OPEN_ANGLE;
 import static frc.robot.Constants.ROBOT_PERIOD;
@@ -51,7 +51,7 @@ public class SlaptakeCommands {
                 true);
 
             slaptake.setVoltage(voltage);
-        })).withName("moveToAngle");
+        })).finallyDo(slaptake::stop).withName("moveToAngle");
     }
 
     public Command moveToAngle(Angle angle) {
@@ -70,7 +70,7 @@ public class SlaptakeCommands {
         return TunableCommand.wrap((tunablesTable) -> {
             DoubleHolder angleDegrees = new DoubleHolder(0);
             tunablesTable.addNumber("Angle (Degrees)", angleDegrees::get, angleDegrees::set);
-            return moveToAngle(Degrees.of(angleDegrees.get())).withName("tunableMoveToAngle");
+            return moveToAngle(() -> Degrees.of(angleDegrees.get())).withName("tunableMoveToAngle");
         });
     }
 
@@ -78,7 +78,8 @@ public class SlaptakeCommands {
         return TunableCommand.wrap((tunablesTable) -> {
             DoubleHolder voltage = new DoubleHolder(0);
             tunablesTable.addNumber("Voltage (Volts)", voltage::get, voltage::set);
-            return slaptake.run(() -> slaptake.setVoltage(Volts.of(voltage.get()))).withName("tunableSetVoltage");
+            return slaptake.run(() -> slaptake.setVoltage(Volts.of(voltage.get())))
+                .finallyDo(slaptake::stop).withName("tunableSetVoltage");
         });
     }
 
