@@ -11,8 +11,8 @@ import team2679.atlantiskit.logfields.LogFieldsTable;
 public abstract class RollerIO extends IOBase{
     public Supplier<Current> current = fields.addMeasure("current", this::getCurrent, Amps.of(0));
 
-    public RollerIO(LogFieldsTable fields){
-        super(fields);
+    public RollerIO(LogFieldsTable fieldsTable){
+        super(fieldsTable);
     }
 
     protected abstract Current getCurrent();
