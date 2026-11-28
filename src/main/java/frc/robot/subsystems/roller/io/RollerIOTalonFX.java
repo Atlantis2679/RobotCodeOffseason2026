@@ -17,8 +17,8 @@ public class RollerIOTalonFX extends RollerIO{
     private TalonFX motor = new TalonFX(RobotMap.CANBUS.ROLLER_ID);
     private VoltageOut voltageOut = new VoltageOut(0);
 
-    public RollerIOTalonFX(LogFieldsTable logFieldsTable){
-        super(logFieldsTable);
+    public RollerIOTalonFX(LogFieldsTable fieldsTable){
+        super(fieldsTable);
         TalonFXConfiguration motorConfig = new TalonFXConfiguration();
         motorConfig.CurrentLimits.StatorCurrentLimitEnable = true;
         motorConfig.CurrentLimits.StatorCurrentLimit = CURRENT_LIMIT.in(Amps);

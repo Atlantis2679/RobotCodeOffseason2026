@@ -1,13 +1,14 @@
 package frc.robot.subsystems.index;
 
+import static edu.wpi.first.units.Units.Volts;
 import static frc.robot.subsystems.index.IndexConstants.*;
 
 import java.util.function.DoubleSupplier;
 import java.util.function.Supplier;
 
-import edu.wpi.first.units.Units;
 import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj2.command.Command;
+import team2679.atlantiskit.tunables.TunablesManager;
 import team2679.atlantiskit.tunables.extensions.TunableCommand;
 import team2679.atlantiskit.valueholders.DoubleHolder;
 
@@ -16,6 +17,7 @@ public class IndexCommands {
 
     public IndexCommands(Index index){
         this.index = index;
+        TunablesManager.add("TunableSetVoltages/IndexSetVoltage", tunableSetVoltage().fullTunable());
     }
 
     public Command spinBoth(Supplier<Voltage> feederVolt, Supplier<Voltage> hopperVolt){
@@ -29,10 +31,6 @@ public class IndexCommands {
         return spinBoth(() -> feederVolt, () -> hopperVolt);
     }
 
-    public Command stopBoth() {
-        return spinBoth(Units.Volts.zero(), Units.Volts.zero());
-    }
-
     public Command manualController(DoubleSupplier feederSpeed, DoubleSupplier hopperSpeed){
         return spinBoth(() -> MAX_FEEDER_VOLT.times(feederSpeed.getAsDouble()),
                         () -> MAX_HOPPER_VOLT.times(hopperSpeed.getAsDouble()))
@@ -41,11 +39,11 @@ public class IndexCommands {
 
     public TunableCommand tunableSetVoltage() {
         return TunableCommand.wrap((tunablesTable) -> {
-            DoubleHolder voltageFeeder = tunablesTable.addNumber("FeederVolt", 0.0);
-            DoubleHolder voltageHopper = tunablesTable.addNumber("HopperVolt", 0.0);
+            DoubleHolder voltageFeeder = tunablesTable.addNumber("Feeder Voltage (Volts)", 0.0);
+            DoubleHolder voltageHopper = tunablesTable.addNumber("Hopper Voltage (Volts)", 0.0);
 
-            return spinBoth(Units.Volts.of(voltageFeeder.get()),
-                            Units.Volts.of(voltageHopper.get())).withName("TunableIndex");
+            return spinBoth(Volts.of(voltageFeeder.get()),
+                            Volts.of(voltageHopper.get())).withName("tunableSetVoltage");
         });
     }
 }

@@ -3,6 +3,7 @@ package frc.robot.subsystems.slaptake;
 import edu.wpi.first.math.controller.PIDController;
 import edu.wpi.first.math.trajectory.TrapezoidProfile;
 import edu.wpi.first.math.trajectory.TrapezoidProfile.State;
+import edu.wpi.first.units.VoltageUnit;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Time;
@@ -12,36 +13,45 @@ import frc.robot.Robot;
 import frc.robot.subsystems.slaptake.io.SlaptakeIO;
 import frc.robot.subsystems.slaptake.io.SlaptakeIOTalonFX;
 import frc.robot.subsystems.slaptake.io.SlaptakeIOSim;
+import frc.robot.utils.MathUtils.Bounds;
+import frc.robot.utils.RotationalSensorHelper;
 import team2679.atlantiskit.logfields.LogFieldsTable;
 import team2679.atlantiskit.tunables.extensions.TunableArmFeedforward;
 import team2679.atlantiskit.tunables.extensions.TunableTrapezoidProfile;
 
+import static edu.wpi.first.units.Units.Degrees;
+import static edu.wpi.first.units.Units.Radians;
+import static edu.wpi.first.units.Units.RadiansPerSecond;
 import static edu.wpi.first.units.Units.Seconds;
+import static edu.wpi.first.units.Units.Volts;
 import static frc.robot.subsystems.slaptake.SlaptakeConstants.*;
 
 public class Slaptake extends SubsystemBase{
-    private LogFieldsTable logFieldsTable = new LogFieldsTable(getName());
-    private SlaptakeIO io = Robot.isReal() ?
-                            new SlaptakeIOTalonFX(logFieldsTable) :
-                            new SlaptakeIOSim(logFieldsTable);
-    private TunableArmFeedforward feedforward = new TunableArmFeedforward(KS, KG, KV);
-    private TunableTrapezoidProfile trapezoidProfile = new TunableTrapezoidProfile(
+    private final LogFieldsTable fieldsTable = new LogFieldsTable(getName());
+    private final SlaptakeIO io = Robot.isReal() ?
+        new SlaptakeIOTalonFX(fieldsTable) :
+        new SlaptakeIOSim(fieldsTable);
+    private final TunableArmFeedforward feedforward = new TunableArmFeedforward(KS, KG, KV);
+    private final TunableTrapezoidProfile trapezoidProfile = new TunableTrapezoidProfile(
         new TrapezoidProfile.Constraints(
             MAX_VELOCITY.magnitude(), MAX_ACCELERATION.magnitude())
     );
-    private PIDController pid = new PIDController(KP, KI, KD);
+    private final PIDController pid = new PIDController(KP, KI, KD);
+    private final RotationalSensorHelper rotationalSensorHelper = new RotationalSensorHelper(getAngle(), ENCODER_OFFSET);
+    private final Bounds<VoltageUnit, Voltage> voltageBounds = new Bounds<>(MAX_VOLTAGE.unaryMinus(), MAX_VOLTAGE);
     private Voltage desiredVoltage;
 
-    public Slaptake() {
-        pid.enableContinuousInput(0, 360);
-    }
+    public Slaptake() {}
 
     @Override
     public void periodic() {
-        logFieldsTable.recordOutput("current command", getCurrentCommand() != null ?
+        rotationalSensorHelper.update(io.angle.get());
+        fieldsTable.recordOutput("Desired Voltage", this.desiredVoltage);
+        fieldsTable.recordOutput("Angle", getAngle());
+        fieldsTable.recordOutput("Velocity", getVelocity());
+        fieldsTable.recordOutput("Current Command", getCurrentCommand() != null ?
             getCurrentCommand().getName() :
             "none");
-        logFieldsTable.recordOutput("desired voltage", this.desiredVoltage);
     }
 
     public void resetPID() {
@@ -49,19 +59,39 @@ public class Slaptake extends SubsystemBase{
     }
 
     public Angle getAngle() {
-        return io.angle.get();
+        return rotationalSensorHelper.getAngle();
     }
 
-    public TrapezoidProfile.State calcTrapezoidProfile(Time time, State current, State desired) {
+    public AngularVelocity getVelocity() {
+        return rotationalSensorHelper.getVelocity();
+    }
+
+    public boolean isAtAngle(Angle target) {
+        return getAngle().isNear(target, getAngle());
+    }
+
+    public TrapezoidProfile.State calculateTrapezoidProfile(Time time, State current, State desired) {
         return trapezoidProfile.calculate(time.in(Seconds), 
             current, desired);
     }
 
-    public Voltage calcFeedForward(Angle desiredAngle, AngularVelocity desiredSpeed, boolean pid){
-        
+    public Voltage calculateFeedForward(Angle desiredAngle, AngularVelocity desiredVelocity, boolean usePID){
+        fieldsTable.recordOutput("Desired Angle", desiredAngle);
+        fieldsTable.recordOutput("Desired Velocity", desiredVelocity);
+        Voltage voltage = Volts.of(feedforward.calculate(desiredAngle.in(Radians), desiredVelocity.in(RadiansPerSecond)));
+        if (usePID && !isAtAngle(desiredAngle)) {
+            voltage = voltage.plus(Volts.of(pid.calculate(getAngle().in(Degrees), desiredAngle.in(Degrees))));
+        }
+        return voltage;
     }
 
-    public void setVoltage(Voltage voltage){
+    public void setVoltage(Voltage voltage) {
+        voltage = voltageBounds.clamp(voltage);
         io.setVoltage(voltage);
+        desiredVoltage = voltage;
+    }
+
+    public void stop() {
+        setVoltage(Volts.zero());
     }
 }
