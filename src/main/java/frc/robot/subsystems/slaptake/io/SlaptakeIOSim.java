@@ -9,21 +9,20 @@ import edu.wpi.first.units.measure.Voltage;
 import team2679.atlantiskit.logfields.LogFieldsTable;
 
 public class SlaptakeIOSim extends SlaptakeIO {
-
     public SlaptakeIOSim(LogFieldsTable logfields) {
         super(logfields);
     }
 
+    @Override
     protected Current getCurrent() {
         return Amps.of(0);
     }
 
+    @Override
     protected Angle getAngle() {
         return Degrees.of(0);
     }
 
-    public void setVoltage(Voltage voltage) {}
-
     @Override
-    public void setCoast(boolean coast) {}
+    public void setVoltage(Voltage voltage) {}
 }

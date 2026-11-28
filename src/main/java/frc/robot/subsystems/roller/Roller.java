@@ -15,10 +15,10 @@ import team2679.atlantiskit.logfields.LogFieldsTable;
 import static frc.robot.subsystems.roller.RollerConstants.*;
 
 public class Roller extends SubsystemBase {
-    private final LogFieldsTable logFieldsTable = new LogFieldsTable("Rolelr");
+    private final LogFieldsTable logFieldsTable = new LogFieldsTable("Roller");
     private final RollerIO io = Robot.isReal() ? new RollerIOTalonFX(logFieldsTable) : new RollerIOSim(logFieldsTable);
 
-    private final Bounds<VoltageUnit, Voltage> rollerVoltageBounds = new Bounds<>(MAX_VOLTAGE.unaryMinus(), MAX_VOLTAGE);
+    private final Bounds<VoltageUnit, Voltage> voltageBounds = new Bounds<>(MAX_VOLTAGE.unaryMinus(), MAX_VOLTAGE);
 
     public Roller() {}
 
@@ -33,7 +33,7 @@ public class Roller extends SubsystemBase {
     }
 
     public void setVoltage(Voltage voltage) {
-        voltage = rollerVoltageBounds.clamp(voltage);
+        voltage = voltageBounds.clamp(voltage);
         io.setVoltage(voltage);
     }
 

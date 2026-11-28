@@ -15,15 +15,14 @@ import frc.robot.subsystems.index.io.IndexIOTalonFX;
 import frc.robot.utils.MathUtils.Bounds;
 import team2679.atlantiskit.logfields.LogFieldsTable;
 
-public class Index extends SubsystemBase{
+public class Index extends SubsystemBase {
     private final LogFieldsTable logFieldsTable = new LogFieldsTable(getName());
     private final IndexIO io = Robot.isReal()? new IndexIOTalonFX(logFieldsTable) : new IndexIOSim(logFieldsTable);
 
-    private final Bounds<VoltageUnit, Voltage> feederVoltsBounds = new Bounds<VoltageUnit,Voltage>(MAX_FEEDER_VOLT.unaryMinus(), MAX_FEEDER_VOLT);
-    private final Bounds<VoltageUnit, Voltage> hopperVoltsBounds = new Bounds<VoltageUnit,Voltage>(MAX_HOPPER_VOLT.unaryMinus(), MAX_HOPPER_VOLT);
+    private final Bounds<VoltageUnit, Voltage> feederVoltsBounds = new Bounds<>(MAX_FEEDER_VOLT.unaryMinus(), MAX_FEEDER_VOLT);
+    private final Bounds<VoltageUnit, Voltage> hopperVoltsBounds = new Bounds<>(MAX_HOPPER_VOLT.unaryMinus(), MAX_HOPPER_VOLT);
 
-    public Index() {
-    }
+    public Index() {}
 
     public void periodic() {
         logFieldsTable.recordOutput("Current Command",

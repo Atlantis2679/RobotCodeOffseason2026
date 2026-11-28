@@ -22,9 +22,8 @@ public class Flywheel extends SubsystemBase {
     private final LogFieldsTable logFieldsTable = new LogFieldsTable(getName());
     private final FlywheelIO io = Robot.isReal()? new FlywheelIOTalonFX(logFieldsTable) : new FlywheelIOSim(logFieldsTable);
 
-    private final Bounds<VoltageUnit, Voltage> voltageBounds = new Bounds<VoltageUnit, Voltage>(MAX_VOLTAGE.unaryMinus(), MAX_VOLTAGE);
-    private final Bounds<AngularVelocityUnit, AngularVelocity> velocityBounds =
-        new Bounds<AngularVelocityUnit, AngularVelocity>(RPM.zero(), MAX_VELOCITY);
+    private final Bounds<VoltageUnit, Voltage> voltageBounds = new Bounds<>(MAX_VOLTAGE.unaryMinus(), MAX_VOLTAGE);
+    private final Bounds<AngularVelocityUnit, AngularVelocity> velocityBounds = new Bounds<>(RPM.zero(), MAX_VELOCITY);
 
     private Voltage desiredVoltage = Volts.zero();
     private AngularVelocity desiredVelocity = RPM.zero(); 
@@ -61,7 +60,7 @@ public class Flywheel extends SubsystemBase {
         return io.velocity.get();
     }
 
-    public boolean isAtVelocity(AngularVelocity setpoint) {
-        return getVelocity().isNear(setpoint, VELOCITY_TOLERANCE);
+    public boolean isAtVelocity(AngularVelocity target) {
+        return getVelocity().isNear(target, VELOCITY_TOLERANCE);
     }
 }

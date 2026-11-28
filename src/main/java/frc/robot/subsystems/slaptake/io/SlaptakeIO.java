@@ -23,5 +23,4 @@ public abstract class SlaptakeIO extends IOBase{
     protected abstract Angle getAngle();
 
     public abstract void setVoltage(Voltage voltage);
-    public abstract void setCoast(boolean coast);
 }
