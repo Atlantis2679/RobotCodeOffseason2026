@@ -24,7 +24,7 @@ import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 import frc.robot.allCommands.AllCommands;
 import frc.robot.shooting.ShotControl;
-import frc.robot.subsystems.flywheel.FlyWheel;
+import frc.robot.subsystems.flywheel.Flywheel;
 import frc.robot.subsystems.fourbar.Fourbar;
 import frc.robot.subsystems.hood.Hood;
 import frc.robot.subsystems.index.Index;
@@ -48,15 +48,15 @@ public class RobotContainer {
     private final Roller roller = new Roller();
     private final Index index = new Index();
     private final Hood hood = new Hood();
-    private final FlyWheel flyWheel = new FlyWheel();
+    private final Flywheel flywheel = new Flywheel();
     @SuppressWarnings("unused")
     private final Vision vision = new Vision();
 
     private final SwerveCommands swerveCommands = new SwerveCommands(swerve);
-    private final AllCommands allCommands = new AllCommands(fourbar, roller, flyWheel, hood, index);
+    private final AllCommands allCommands = new AllCommands(fourbar, roller, flywheel, hood, index);
 
     private final PowerDistribution pdh = new PowerDistribution();
-    private final NaturalXboxController driverController = new NaturalXboxController( RobotMap.Controllers.DRIVER_PORT); private final NaturalXboxController operatorController = new NaturalXboxController(
+    private final NaturalXboxController driverController = new NaturalXboxController(RobotMap.Controllers.DRIVER_PORT); private final NaturalXboxController operatorController = new NaturalXboxController(
             RobotMap.Controllers.OPERATOR_PORT);
 
     private static Alliance lastAlliance = Alliance.Red;
