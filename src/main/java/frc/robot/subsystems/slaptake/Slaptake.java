@@ -43,7 +43,7 @@ public class Slaptake extends SubsystemBase{
             MAX_VELOCITY.in(DegreesPerSecond), MAX_ACCELERATION.in(DegreesPerSecondPerSecond))
     );
     private final PIDController pid = new PIDController(KP, KI, KD);
-    private final RotationalSensorHelper rotationalSensorHelper = new RotationalSensorHelper(io.angle.get(), ENCODER_OFFSET);
+    private final RotationalSensorHelper rotationalSensorHelper = new RotationalSensorHelper(Degrees.zero(), ENCODER_OFFSET);
     private final Bounds<VoltageUnit, Voltage> voltageBounds = new Bounds<>(MAX_VOLTAGE.unaryMinus(), MAX_VOLTAGE);
     private final Debouncer encoderConnectedDebouncer = new Debouncer(ENCODER_CONNECTED_DEBOUNCE_TIME.in(Seconds));
     private Voltage desiredVoltage = Volts.zero();

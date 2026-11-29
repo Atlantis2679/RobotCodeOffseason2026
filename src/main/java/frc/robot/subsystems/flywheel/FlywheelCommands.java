@@ -29,11 +29,20 @@ public class FlywheelCommands {
             new SysIdRoutine.Mechanism(flywheel::setVoltage, null, flywheel));
         TunablesManager.add("TunableSetVoltages/FlywheelSetVoltage", tunableSetVoltage().fullTunable());
         TunablesManager.add(flywheel.getName() + "/SysId", executeSysID());
+        TunablesManager.add(flywheel.getName() + "/ReachVelocioty", tunableReachVelocity().fullTunable());
     }
 
     public Command reachVelocity(Supplier<AngularVelocity> velocitySupplier) {
         return flywheel.run(() -> flywheel.setVelocity(velocitySupplier.get()))
             .finallyDo(flywheel::stop).withName("reachVelocity");
+    }
+
+    public TunableCommand tunableReachVelocity() {
+        return TunableCommand.wrap((tunableTable) -> {
+            DoubleHolder velocityRPM = new DoubleHolder(0);
+            tunableTable.addNumber("Velocity RPM", velocityRPM::get, velocityRPM::set);
+            return reachVelocity(() -> RPM.of(velocityRPM.get()));
+        });
     }
 
     public Command manualController(DoubleSupplier percentageVoltage) {

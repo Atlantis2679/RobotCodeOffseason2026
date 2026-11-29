@@ -10,6 +10,7 @@ import edu.wpi.first.units.AngularVelocityUnit;
 import edu.wpi.first.units.VoltageUnit;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Voltage;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Robot;
 import frc.robot.subsystems.flywheel.io.FlywheelIO;
@@ -19,8 +20,8 @@ import frc.robot.utils.MathUtils.Bounds;
 import team2679.atlantiskit.logfields.LogFieldsTable;
 
 public class Flywheel extends SubsystemBase {
-    private final LogFieldsTable logFieldsTable = new LogFieldsTable(getName());
-    private final FlywheelIO io = Robot.isReal()? new FlywheelIOTalonFX(logFieldsTable) : new FlywheelIOSim(logFieldsTable);
+    private final LogFieldsTable fieldsTable = new LogFieldsTable(getName());
+    private final FlywheelIO io = Robot.isReal()? new FlywheelIOTalonFX(fieldsTable) : new FlywheelIOSim(fieldsTable);
 
     private final Bounds<VoltageUnit, Voltage> voltageBounds = new Bounds<>(MAX_VOLTAGE.unaryMinus(), MAX_VOLTAGE);
     private final Bounds<AngularVelocityUnit, AngularVelocity> velocityBounds = new Bounds<>(RPM.zero(), MAX_VELOCITY);
@@ -32,9 +33,11 @@ public class Flywheel extends SubsystemBase {
 
     @Override
     public void periodic() {
-        logFieldsTable.recordOutput("Desired Voltage", desiredVoltage);
-        logFieldsTable.recordOutput("Desired Velocity", desiredVelocity);
-        logFieldsTable.recordOutput("Current Command",
+        fieldsTable.recordOutput("Is At Velocity", isAtVelocity(desiredVelocity));
+        SmartDashboard.putBoolean("Is At Velocity", isAtVelocity(desiredVelocity));
+        fieldsTable.recordOutput("Desired Voltage", desiredVoltage);
+        fieldsTable.recordOutput("Desired Velocity", desiredVelocity);
+        fieldsTable.recordOutput("Current Command",
             getCurrentCommand() != null? getCurrentCommand().getName() : "None");
     }
 

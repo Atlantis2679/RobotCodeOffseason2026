@@ -1,0 +1,9 @@
+package frc.robot.allcommands;
+
+import static edu.wpi.first.units.Units.Volts;
+
+import edu.wpi.first.units.measure.Voltage;
+
+public final class AllCommandsConstants {
+    public static final Voltage ROLLER_VOLTAGE = Volts.of(8);
+}

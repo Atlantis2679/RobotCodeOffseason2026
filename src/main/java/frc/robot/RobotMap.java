@@ -31,21 +31,21 @@ public final class RobotMap {
   }
 
   public static final class CANBUS {
-    public static final int ROLLER_ID = 0;
+    public static final int ROLLER_ID = 41;
 
-    public static final int SLAPTAKE_ID = 0;
+    public static final int SLAPTAKE_ID = 40;
 
-    public static final int FLYWHEEL1_ID = 0;
-    public static final int FLYWHEEL2_ID = 0;
-    public static final int FLYWHEEL3_ID = 0;
-    public static final int FLYWHEEL4_ID = 0;
+    public static final int FLYWHEEL1_ID = 20; //Leader
+    public static final int FLYWHEEL2_ID = 21; 
+    public static final int FLYWHEEL3_ID = 22; //Followers
+    public static final int FLYWHEEL4_ID = 23;
 
-    public static final int HOOD_ID = 0;
+    public static final int HOOD_ID = 24;
 
-    public static final int HOPPER_ID = 0;
-    public static final int FEEDER_ID = 0;
+    public static final int HOPPER_ID = 30;
+    public static final int FEEDER_ID = 31;
 
-    public static final int CANANDGYRO_ID = 0;
+    public static final int CANANDGYRO_ID = 14;
   }
 
   public static final class DIO {

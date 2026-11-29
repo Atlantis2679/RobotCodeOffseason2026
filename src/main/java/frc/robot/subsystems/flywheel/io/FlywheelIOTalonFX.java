@@ -58,6 +58,7 @@ public class FlywheelIOTalonFX extends FlywheelIO {
         motorSlot0Configs = motorConfig.Slot0;
         motorSlot0Configs.kS = kS;
         motorSlot0Configs.kV = kV;
+        motorSlot0Configs.kA = kA;
         motorSlot0Configs.kP = kP;
 
         PhoenixUtils.tryUntilOk(5, () -> motor1.getConfigurator().apply(motorConfig));
@@ -67,8 +68,8 @@ public class FlywheelIOTalonFX extends FlywheelIO {
 
         int leaderId = motor1.getDeviceID();
         motor2.setControl(new Follower(leaderId, MotorAlignmentValue.Aligned));
-        motor3.setControl(new Follower(leaderId, MotorAlignmentValue.Aligned));
-        motor4.setControl(new Follower(leaderId, MotorAlignmentValue.Aligned));
+        motor3.setControl(new Follower(leaderId, MotorAlignmentValue.Opposed));
+        motor4.setControl(new Follower(leaderId, MotorAlignmentValue.Opposed));
     }
 
     @Override
