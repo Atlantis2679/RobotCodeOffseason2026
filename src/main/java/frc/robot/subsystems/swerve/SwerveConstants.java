@@ -46,8 +46,8 @@ public final class SwerveConstants {
         public static final double WHEEL_CIRCUMFERENCE_METERS = 2 * Math.PI * WHEEL_RADIUS_METERS;
 
         public static final double[] OFFSETS = {
-                -62.05078125,
-                -91.669921875 + 180,
+                -91.669921875 + 90,
+                -62.05078125 + 90,
                 -131.66015625,
                 -31.904296875,
         };
@@ -56,7 +56,7 @@ public final class SwerveConstants {
         public static final double TURN_STATOR_CURRENT_LIMIT = 30;
 
         public static final double DRIVE_SUPPLY_CURRENT_LIMIT = 60;
-        public static final double DRIVE_SUPPLY_CURRENT_LOWER_LIMIT = 30;
+        public static final double DRIVE_SUPPLY_CURRENT_LOWER_LIMIT = 40;
         public static final double DRIVE_SUPPLY_CURRENT_LOWER_TIME = 1;
     }
 
