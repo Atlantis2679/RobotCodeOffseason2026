@@ -102,7 +102,7 @@ public class RobotContainer {
         swerve.setDefaultCommand(driveCommand);
         TunablesManager.add("Swerve/drive command", driveCommand.fullTunable());
 
-        driverController.x().onTrue(swerveCommands.xWheelLock());
+        driverController.leftTrigger().or(driverController.rightTrigger()).onTrue(swerveCommands.xWheelLock());
 
         TunablesManager.add("Swerve/modules control mode",
                 swerveCommands.controlModules(

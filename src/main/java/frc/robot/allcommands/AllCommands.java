@@ -1,5 +1,7 @@
 package frc.robot.allcommands;
 
+import java.util.function.DoubleSupplier;
+
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import frc.robot.subsystems.flywheel.Flywheel;
@@ -32,6 +34,20 @@ public class AllCommands {
         indexCMDs = new IndexCommands(index);
         slaptakeCMDs = new SlaptakeCommands(slaptake);
         rollerCMDs = new RollerCommands(roller);
+    }
+
+    // public Command intake() {
+        
+    // }
+
+    public Command manualController(DoubleSupplier flywheelSpeed,
+        DoubleSupplier indexSpeed, DoubleSupplier slaptakeSpeed, DoubleSupplier rollerSpeed) {
+            return Commands.parallel(
+                flywheelCMDS.manualController(flywheelSpeed),
+                indexCMDs.manualController(indexSpeed),
+                slaptakeCMDs.manualController(slaptakeSpeed),
+                rollerCMDs.manualController(rollerSpeed)
+            ).withName("manualController");
     }
 
     public Command stopAll() {

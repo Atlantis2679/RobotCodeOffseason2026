@@ -1,7 +1,6 @@
 package frc.robot.subsystems.index;
 
-import static frc.robot.subsystems.index.IndexConstants.MAX_FEEDER_VOLT;
-import static frc.robot.subsystems.index.IndexConstants.MAX_HOPPER_VOLT;
+import static frc.robot.subsystems.index.IndexConstants.MAX_VOLTAGE;
 
 import edu.wpi.first.units.Units;
 import edu.wpi.first.units.VoltageUnit;
@@ -16,41 +15,29 @@ import frc.robot.utils.MathUtils.Bounds;
 import team2679.atlantiskit.logfields.LogFieldsTable;
 
 public class Index extends SubsystemBase {
-    private final LogFieldsTable logFieldsTable = new LogFieldsTable(getName());
-    private final IndexIO io = Robot.isReal()? new IndexIOTalonFX(logFieldsTable) : new IndexIOSim(logFieldsTable);
+    private final LogFieldsTable fieldsTable = new LogFieldsTable(getName());
+    private final IndexIO io = Robot.isReal()? new IndexIOTalonFX(fieldsTable) : new IndexIOSim(fieldsTable);
 
-    private final Bounds<VoltageUnit, Voltage> feederVoltsBounds = new Bounds<>(MAX_FEEDER_VOLT.unaryMinus(), MAX_FEEDER_VOLT);
-    private final Bounds<VoltageUnit, Voltage> hopperVoltsBounds = new Bounds<>(MAX_HOPPER_VOLT.unaryMinus(), MAX_HOPPER_VOLT);
+    private final Bounds<VoltageUnit, Voltage> voltageBounds = new Bounds<>(MAX_VOLTAGE.unaryMinus(), MAX_VOLTAGE);
 
     public Index() {}
 
     public void periodic() {
-        logFieldsTable.recordOutput("Current Command",
+        fieldsTable.recordOutput("Current Command",
             getCurrentCommand() != null? getCurrentCommand().getName() : "None");
     }
 
     public void stop() {
-        io.setFeederVolt(Units.Volts.zero());
-        io.setHopperVolt(Units.Volts.zero());
+        io.setVoltage(Units.Volts.zero());
     }
 
-    public void setFeederVolt(Voltage volt) {
-        logFieldsTable.recordOutput("FeederMotorDesiredVolt", volt);
-        volt = feederVoltsBounds.clamp(volt);
-        io.setFeederVolt(volt);
+    public void setVoltage(Voltage voltage) {
+        fieldsTable.recordOutput("Motor Desired Voltage", voltage);
+        voltage = voltageBounds.clamp(voltage);
+        io.setVoltage(voltage);
     }
 
-    public void setHopperVolt(Voltage volt) {
-        logFieldsTable.recordOutput("HopperMotorDesiredVolt", volt);
-        volt = hopperVoltsBounds.clamp(volt);
-        io.setHopperVolt(volt);
-    }
-
-    public Current getFeederCurrent() {
-        return io.feederCurrent.get();
-    }
-
-    public Current getHopperCurrent() {
-        return io.hopperCurrent.get();
+    public Current getCurrent() {
+        return io.current.get();
     }
 }

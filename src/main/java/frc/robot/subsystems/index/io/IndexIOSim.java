@@ -11,19 +11,10 @@ public class IndexIOSim extends IndexIO {
     }
 
     @Override
-    protected Current getHopperCurrent() {
+    protected Current getCurrent() {
         return Units.Amps.zero();
     }
 
     @Override
-    protected Current getFeederCurrent() {
-        return Units.Amps.zero();
-    }
-
-    @Override
-    public void setHopperVolt(Voltage volt) {}
-
-    @Override
-    public void setFeederVolt(Voltage volt) {}
-    
+    public void setVoltage(Voltage volt) {}
 }

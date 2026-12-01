@@ -9,16 +9,13 @@ import team2679.atlantiskit.logfields.IOBase;
 import team2679.atlantiskit.logfields.LogFieldsTable;
 
 public abstract class IndexIO extends IOBase{
-    public Supplier<Current> hopperCurrent = fields.addMeasure("hopperCurrent", this::getHopperCurrent, Units.Amps.zero());
-    public Supplier<Current> feederCurrent = fields.addMeasure("feederCurrent", this::getFeederCurrent, Units.Amps.zero());
+    public Supplier<Current> current = fields.addMeasure("current", this::getCurrent, Units.Amps.zero());
 
     public IndexIO(LogFieldsTable fieldsTable) {
         super(fieldsTable);
     }
 
-    protected abstract Current getHopperCurrent();
-    protected abstract Current getFeederCurrent();
+    protected abstract Current getCurrent();
 
-    public abstract void setHopperVolt(Voltage volt);
-    public abstract void setFeederVolt(Voltage volt);
+    public abstract void setVoltage(Voltage volt);
 }
