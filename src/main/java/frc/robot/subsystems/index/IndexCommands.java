@@ -38,7 +38,7 @@ public class IndexCommands {
         return TunableCommand.wrap((tunablesTable) -> {
             DoubleHolder voltage = tunablesTable.addNumber("Voltage (Volts)", 0.0);
 
-            return spin(Volts.of(voltage.get())).withName("tunableSetVoltage");
+            return spin(() -> Volts.of(voltage.get())).withName("tunableSetVoltage");
         });
     }
 }

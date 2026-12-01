@@ -32,7 +32,7 @@ public final class SwerveConstants {
         public static final double TURN_MOTOR_KD = 0;
 
         public static final double MAX_VOLTAGE = 12;
-        public static final double MAX_SPEED_MPS = 4.2;
+        public static final double MAX_SPEED_MPS = 5;
         // Also used as a refrence for percantage speed calculation - so lowering this
         // MAY cause the modules to faster
         // - always calibrate before changing!
@@ -102,7 +102,7 @@ public final class SwerveConstants {
     }
 
     public static final class DriverController {
-        public static final double DRIVER_MAX_ANGULAR_VELOCITY_RPS = 8;
+        public static final double DRIVER_MAX_ANGULAR_VELOCITY_RPS = 4;
         public static final double DRIVER_ACCELERATION_LIMIT_MPS = 12;
         public static final double DRIVER_ANGULAR_ACCELERATION_LIMIT_RPS =  Math.toRadians(720);
         public static final double SENSETIVE_TRANSLATION_MULTIPLIER = 0.3;

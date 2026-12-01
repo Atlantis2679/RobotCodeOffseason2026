@@ -1,11 +1,17 @@
 package frc.robot.allcommands;
 
+import static edu.wpi.first.units.Units.Degrees;
+import static edu.wpi.first.units.Units.RPM;
+import static edu.wpi.first.units.Units.Seconds;
+import static edu.wpi.first.units.Units.Volts;
 import static frc.robot.allcommands.AllCommandsConstants.*;
 
 import java.util.function.DoubleSupplier;
 import java.util.function.Supplier;
 
 import edu.wpi.first.units.measure.Angle;
+import edu.wpi.first.units.measure.AngularVelocity;
+import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import frc.robot.subsystems.flywheel.Flywheel;
@@ -18,6 +24,10 @@ import frc.robot.subsystems.roller.Roller;
 import frc.robot.subsystems.roller.RollerCommands;
 import frc.robot.subsystems.slaptake.Slaptake;
 import frc.robot.subsystems.slaptake.SlaptakeCommands;
+import frc.robot.utils.CommandsUtils;
+import team2679.atlantiskit.tunables.TunablesManager;
+import team2679.atlantiskit.tunables.extensions.TunableCommand;
+import team2679.atlantiskit.valueholders.DoubleHolder;
 
 public class AllCommands {
     private final Flywheel flywheel;
@@ -44,6 +54,8 @@ public class AllCommands {
         slaptakeCMDs = new SlaptakeCommands(slaptake);
         rollerCMDs = new RollerCommands(roller);
         hoodCMDs = new HoodCommands(hood);
+
+        TunablesManager.add("TunableShoot", tunableShoot().fullTunable());
     }
 
     public Command intake() {
@@ -55,11 +67,62 @@ public class AllCommands {
     }
 
     public Command openSlaptake() {
-        return slaptakeCMDs.runWithVoltage(SLAPTAKE_OPEN_VOLTAGE).withName("Open Slaptake");
+        return slaptakeCMDs.open().withName("Open Slaptake");
     }
 
     public Command closeSlptake() {
-        return slaptakeCMDs.runWithVoltage(SLAPTAKE_CLOSE_VOLTAGE).withName("Close Slaptake");
+        return slaptakeCMDs.close().withName("Close Slaptake");
+    }
+
+    public Command rehomeHood() {
+        return hoodCMDs.rehoming();
+    }
+
+    public Command getReadyToShoot(Supplier<AngularVelocity> flywheelVelocity, Supplier<Angle> hoodAngle) {
+        return Commands.parallel(
+            flywheelCMDS.reachVelocity(flywheelVelocity),
+            hoodCMDs.reachAngle(hoodAngle)
+        ).withName("getReadyToShoot");
+    }
+
+    private Command shotWithParams(Supplier<AngularVelocity> flywheelVelocity, Supplier<Angle> hoodAngle,
+        Supplier<Voltage> indexVoltage, Supplier<Voltage> rollerVoltage) {
+        return Commands.parallel(
+            getReadyToShoot(flywheelVelocity, hoodAngle),
+            indexCMDs.spin(INDEX_BACKWARDS_VOLTAGE).withTimeout(Seconds.of(0.5)).andThen(
+                CommandsUtils.dynamicSwitchBetweenCommands(
+                () -> flywheel.isAtVelocity(flywheelVelocity.get()) && hood.isAtAngle(hoodAngle.get()),
+                Commands.parallel(
+                    indexCMDs.spin(indexVoltage),
+                    slaptakeCMDs.close(),
+                    rollerCMDs.spin(rollerVoltage)
+                ),
+                Commands.none()
+        )));
+    }
+
+    public Command shot(Supplier<AngularVelocity> flywheelVelocity, Supplier<Angle> hoodAngle) {
+        return shotWithParams(
+            flywheelVelocity,
+            hoodAngle,
+            () -> INDEX_VOLTAGE,
+            () -> ROLLER_VOLTAGE
+        ).withName("Shoot");
+    }
+    
+    public TunableCommand tunableShoot() {
+        return TunableCommand.wrap((tunablesTable) -> {
+            DoubleHolder velocityHolder = tunablesTable.addNumber("Velocity RPM", 0.0);
+            DoubleHolder hoodAngleHolder = tunablesTable.addNumber("Angle Degrees", 0.0);
+            DoubleHolder indexVoltageHolder = tunablesTable.addNumber("Index Voltage (Volts)", 0.0);
+            DoubleHolder rollerVoltageHolder = tunablesTable.addNumber("Roller Voltage (Volts)", 0.0);
+            return shotWithParams(
+                () -> RPM.of(velocityHolder.get()),
+                () -> Degrees.of(hoodAngleHolder.get()),
+                () -> Volts.of(indexVoltageHolder.get()),
+                () -> Volts.of(rollerVoltageHolder.get())
+            ).withName("tunableShoot");
+        });
     }
 
     public Command manualController(DoubleSupplier flywheelSpeed, DoubleSupplier indexSpeed,
