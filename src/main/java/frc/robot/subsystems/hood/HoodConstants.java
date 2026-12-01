@@ -25,4 +25,6 @@ public final class HoodConstants {
 
     public static final Angle MAX_ANGLE = Degrees.of(0);
     public static final Angle MIN_ANGLE = Degrees.of(0);
+
+    public static final Angle ENCODER_OFFSET = Degrees.of(0.0);
 }
