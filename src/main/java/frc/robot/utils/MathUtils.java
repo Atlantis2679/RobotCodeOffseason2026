@@ -75,6 +75,14 @@ public class MathUtils {
             return (M) value.unit().ofBaseUnits(wrapped);
         }
 
+        public M lowerBound() {
+            return lowerBound.get();
+        }
+
+        public M upperBound() {
+            return upperBound.get();
+        }
+
         @SuppressWarnings("unchecked")
         @Override
         public void initTunable(TunableBuilder builder) {

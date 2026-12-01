@@ -26,7 +26,7 @@ import edu.wpi.first.wpilibj2.command.button.Trigger;
 import frc.robot.allcommands.AllCommands;
 // import frc.robot.shooting.ShotControl;
 import frc.robot.subsystems.flywheel.Flywheel;
-// import frc.robot.subsystems.hood.Hood;
+import frc.robot.subsystems.hood.Hood;
 import frc.robot.subsystems.index.Index;
 import frc.robot.subsystems.poseestimation.PoseEstimator;
 import frc.robot.subsystems.roller.Roller;
@@ -47,13 +47,13 @@ public class RobotContainer {
     private final Slaptake slaptake = new Slaptake();
     private final Roller roller = new Roller();
     private final Index index = new Index();
-    // private final Hood hood = new Hood();
+    private final Hood hood = new Hood();
     private final Flywheel flywheel = new Flywheel();
     @SuppressWarnings("unused")
     private final Vision vision = new Vision();
 
     private final SwerveCommands swerveCommands = new SwerveCommands(swerve);
-    private final AllCommands allCommands = new AllCommands(flywheel, index, slaptake, roller);
+    private final AllCommands allCommands = new AllCommands(flywheel, index, slaptake, roller, hood);
 
     private final PowerDistribution pdh = new PowerDistribution();
     private final NaturalXboxController driverController = new NaturalXboxController(RobotMap.Controllers.DRIVER_PORT); private final NaturalXboxController operatorController = new NaturalXboxController(
@@ -177,38 +177,39 @@ public class RobotContainer {
                     swerve.driveChassisSpeeds(speeds, true);
                 }, PathPlanner.FOLLOWING_CONTROLLER, PathPlanner.ROBOT_CONFIG, RobotContainer::isRedAlliance);
         
-        // NamedCommands.registerCommand("stopAll", allCommands.stopAll());
+        NamedCommands.registerCommand("stopAll", allCommands.stopAll());
         // NamedCommands.registerCommand("startIntake", allCommands.intake());
         // NamedCommands.registerCommand("stopIntake", allCommands.stopIntake());
         // NamedCommands.registerCommand("shoot", allCommands.shoot(shotControl::getRpm, shotControl::getAngle));
 
-        // autoChooser = AutoBuilder.buildAutoChooser();
+        autoChooser = AutoBuilder.buildAutoChooser();
         // autoChooser.addOption("Just shoot mid", allCommands.shoot(shotControl::getRpm, shotControl::getAngle));
-        // SmartDashboard.putData("Auto Chooser", autoChooser);
+        SmartDashboard.putData("Auto Chooser", autoChooser);
 
-        // autoChooser.onChange((command) -> {
-        //     if (!command.getName().equals("None")) {
-        //         try {
-        //             List<PathPlannerPath> paths = PathPlannerAuto.getPathGroupFromAutoFile(command.getName());
-        //             List<Pose2d> poses = new ArrayList<>();
+        autoChooser.onChange((command) -> {
+            if (!command.getName().equals("None")) {
+                try {
+                    List<PathPlannerPath> paths = PathPlannerAuto.getPathGroupFromAutoFile(command.getName());
+                    List<Pose2d> poses = new ArrayList<>();
 
-        //             for (PathPlannerPath path : paths) {
-        //                 for (Pose2d pose : path.getPathPoses()) {
-        //                     poses.add(FlippingUtil.flipFieldPose(pose));
-        //                 }
-        //             }
-        //             field.getObject("Auto Trajectory").setPoses(poses);
-        //         } catch (Exception e) {
-        //             System.out.println("Auto Trajectory Loading Failed!");
-        //         }
-        //     } else {
-        //         field.getObject("Auto Trajectory").setPose(PoseEstimator.getInstance().getEstimatedPose());
-        //     }
-        // });
+                    for (PathPlannerPath path : paths) {
+                        for (Pose2d pose : path.getPathPoses()) {
+                            poses.add(FlippingUtil.flipFieldPose(pose));
+                        }
+                    }
+                    field.getObject("Auto Trajectory").setPoses(poses);
+                } catch (Exception e) {
+                    System.out.println("Auto Trajectory Loading Failed!");
+                }
+            } else {
+                field.getObject("Auto Trajectory").setPose(PoseEstimator.getInstance().getEstimatedPose());
+            }
+        });
     }
 
     public void enterSwerveIntoTest() {
         swerve.coastAll();
+        hood.coast();
     }
 
     public void periodicUpdate() {
@@ -235,8 +236,7 @@ public class RobotContainer {
         //     allCommands.shoot(shotControl::getRpm, shotControl::getAngle),
         //     allCommands.getReadyToShoot(shotControl::getRpm, shotControl::getAngle));
         // return swerveCommands.autoDrive().andThen(shotCommand);
-        // return autoChooser.getSelected();
-        return Commands.none();
+        return autoChooser.getSelected();
     }
 }
  

@@ -24,6 +24,9 @@ public class HoodIOSim extends HoodIO {
     }
 
     @Override
+    public void setCurrentLimit(Current newCurrentLimit) {}
+
+    @Override
     public void setAngle(Angle angle) {}
 
     @Override

@@ -26,13 +26,13 @@ public class HoodIOTalonFX extends HoodIO {
     private final TalonFX motor = new TalonFX(RobotMap.CANBUS.HOOD_ID);
     private final PositionVoltage positionControl = new PositionVoltage(Degrees.zero()).withSlot(0);
     private final VoltageOut voltageOut = new VoltageOut(Volts.zero());
+
+    private final TalonFXConfiguration motorConfig = new TalonFXConfiguration();
     
     private final Slot0Configs motorSlot0Configs;
 
     public HoodIOTalonFX(LogFieldsTable fieldsTable) {
         super(fieldsTable);
-
-        TalonFXConfiguration motorConfig = new TalonFXConfiguration();
 
         MotorOutputConfigs motorOutputConfigs = motorConfig.MotorOutput;
         motorOutputConfigs.NeutralMode = NeutralModeValue.Brake;
@@ -62,6 +62,12 @@ public class HoodIOTalonFX extends HoodIO {
     @Override
     protected Angle getAngle() {
         return motor.getPosition().getValue();
+    }
+    
+    @Override
+    public void setCurrentLimit(Current newCurrentLimit) {
+        motorConfig.CurrentLimits.StatorCurrentLimit = newCurrentLimit.in(Amps);
+        motor.getConfigurator().apply(motorConfig);
     }
 
     @Override
