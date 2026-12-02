@@ -57,8 +57,8 @@ public class RobotContainer {
 
     private final PowerDistribution pdh = new PowerDistribution();
     private final NaturalXboxController driverController = new NaturalXboxController(RobotMap.Controllers.DRIVER_PORT);
-    // private final NaturalXboxController operatorController = new NaturalXboxController(
-    //     RobotMap.Controllers.OPERATOR_PORT);
+    private final NaturalXboxController operatorController = new NaturalXboxController(
+        RobotMap.Controllers.OPERATOR_PORT);
 
     private static Alliance lastAlliance = Alliance.Red;
 
@@ -156,7 +156,7 @@ public class RobotContainer {
         // operatorController.axisGreaterThan(Axis.kLeftY.value, 0.1).whileTrue(allCommands.manualIndex(() -> -operatorController.getLeftY()));
         // operatorController.axisLessThan(Axis.kLeftY.value, -0.1).whileTrue(allCommands.manualIndex(() -> -operatorController.getLeftY()));
 
-        // operatorController.leftStick().onTrue(allCommands.rehomeHood());
+        operatorController.leftStick().onTrue(allCommands.rehomeHood());
 
         // TunablesManager.add("Tunable Shoot Command", allCommands.tunableShoot().fullTunable());
         // TunablesManager.add("Tunable Shoot With Passing", allCommands.tunableShootWithPassing().fullTunable());
@@ -210,7 +210,6 @@ public class RobotContainer {
 
     public void enterSwerveIntoTest() {
         swerve.coastAll();
-        hood.coast();
     }
 
     public void periodicUpdate() {

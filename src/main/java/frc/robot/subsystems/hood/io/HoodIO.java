@@ -23,8 +23,5 @@ public abstract class HoodIO extends IOBase {
     protected abstract Angle getAngle();
 
     public abstract void setCurrentLimit(Current newCurrentLimit);
-    public abstract void setAngle(Angle angle);
-    public abstract void setOpenLoopVoltage(Voltage voltage);
-
-    public abstract void coast();
+    public abstract void setVoltage(Voltage voltage);
 }

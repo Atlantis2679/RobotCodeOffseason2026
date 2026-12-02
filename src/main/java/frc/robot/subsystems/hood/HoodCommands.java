@@ -2,7 +2,6 @@ package frc.robot.subsystems.hood;
 
 import static edu.wpi.first.units.Units.Degrees;
 import static edu.wpi.first.units.Units.Volts;
-import static frc.robot.subsystems.hood.HoodConstants.HOMING_CURRENT_LIMIT;
 import static frc.robot.subsystems.hood.HoodConstants.HOMING_VOLTAGE;
 import static frc.robot.subsystems.hood.HoodConstants.MAX_VOLTAGE;
 
@@ -30,7 +29,8 @@ public class HoodCommands {
     }
 
     public Command reachAngle(Supplier<Angle> angleSupplier) {
-        return homing().andThen(hood.run(() -> hood.setAngle(angleSupplier.get())))
+        return homing().andThen(hood.run(
+            () -> hood.setVoltage(hood.calculatePID(angleSupplier.get()))))
             .finallyDo(hood::stop).withName("reachAngle");
     }
 
@@ -43,14 +43,13 @@ public class HoodCommands {
     }
 
     public Command homing() {
-        return hood.run(() -> hood.setVoltage(HOMING_VOLTAGE)).onlyWhile(() -> !hood.calibrated)
+        return hood.run(() -> hood.setVoltage(HOMING_VOLTAGE)).onlyWhile(() -> !hood.isClibrated())
                 .finallyDo(hood::stop).withName("Homing");
     }
 
     public Command rehoming() {
         return Commands.sequence(
-            hood.runOnce(() -> hood.setCurrentLimit(HOMING_CURRENT_LIMIT)),
-            hood.runOnce(() -> hood.calibrated = false),
+            hood.runOnce(() -> hood.resetCalibration()),
             homing()
         ).withName("Rehoming");
     }
@@ -59,10 +58,9 @@ public class HoodCommands {
         return TunableCommand.wrap((tunablesTable) -> {
             DoubleHolder voltage = tunablesTable.addNumber("Homing Voltage (Volts)", HOMING_VOLTAGE.in(Volts));
             return Commands.sequence(
-                hood.runOnce(() -> hood.setCurrentLimit(HOMING_CURRENT_LIMIT)),
-                hood.runOnce(() -> hood.calibrated = false),
+                hood.runOnce(() -> hood.resetCalibration()),
                 hood.run(() -> hood.setVoltage(Volts.of(voltage.get())))
-                    .onlyWhile(() -> !hood.calibrated)
+                    .onlyWhile(() -> !hood.isClibrated())
             ).finallyDo(hood::stop).withName("Tunable Homing");
         });
     }
@@ -75,7 +73,7 @@ public class HoodCommands {
             tunablesTable.addChild("Cosine wave follower", cosineWaveFollower);
             return hood.run(() -> {
                 Angle angle = Degrees.of(cosineWaveFollower.getNext());
-                hood.setAngle(angle);
+                hood.setVoltage(hood.calculatePID(angle));
             });
         });
     }
