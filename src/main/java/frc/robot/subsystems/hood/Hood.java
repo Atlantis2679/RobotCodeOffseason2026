@@ -8,6 +8,7 @@ import static edu.wpi.first.units.Units.Seconds;
 import static edu.wpi.first.units.Units.Volts;
 import static frc.robot.subsystems.hood.HoodConstants.MAX_VOLTAGE;
 import static frc.robot.subsystems.hood.HoodConstants.CURRENT_LIMIT;
+import static frc.robot.subsystems.hood.HoodConstants.ENCODER_OFFSET;
 import static frc.robot.subsystems.hood.HoodConstants.HOMING_CURRENT_LIMIT;
 import static frc.robot.subsystems.hood.HoodConstants.MAX_ANGLE;
 import static frc.robot.subsystems.hood.HoodConstants.MIN_ANGLE;
@@ -43,7 +44,7 @@ public class Hood extends SubsystemBase implements Tunable {
     private final LogFieldsTable fieldsTable = new LogFieldsTable(getName());
     private final HoodIO io = Robot.isReal() ? new HoodIOSpark(fieldsTable) : new HoodIOSim(fieldsTable);
 
-    private final RotationalSensorHelper angleHelper = new RotationalSensorHelper(Degrees.zero());
+    private final RotationalSensorHelper angleHelper = new RotationalSensorHelper(Degrees.zero(), ENCODER_OFFSET);
     private final Bounds<VoltageUnit, Voltage> voltageBounds = new Bounds<>(MAX_VOLTAGE.unaryMinus(), MAX_VOLTAGE);
     private final Bounds<AngleUnit, Angle> angleBounds = new Bounds<>(MIN_ANGLE, MAX_ANGLE);
 
@@ -60,19 +61,20 @@ public class Hood extends SubsystemBase implements Tunable {
     private boolean calibrated = false;
 
     public Hood() {
-        pidController.setTolerance(REACH_ANGLE_THRESHOLD.in(Rotations));
         io.setCurrentLimit(HOMING_CURRENT_LIMIT);
-        TunablesManager.add(getName(), (Tunable) this);
+        TunablesManager.add("Hood", (Tunable) this);
     }
 
     @Override
     public void periodic() {
         if (isStuck() && !calibrated) {
-            angleHelper.resetAngle(MAX_ANGLE);
-            io.setCurrentLimit(CURRENT_LIMIT);
+            angleHelper.resetAngle(MIN_ANGLE);
+            io.setCurrentLimit(currentLimit.get());
             calibrated = true;
         }
         angleHelper.update(io.angle.get());
+        fieldsTable.recordOutput("Is Calibrated", isClibrated());
+        fieldsTable.recordOutput("Is At Angle", isAtAngle(desiredAngle));
         fieldsTable.recordOutput("Angle", getAngle());
         fieldsTable.recordOutput("Velocity", getVelocity());
         fieldsTable.recordOutput("Is Moving", isMoving());
@@ -101,7 +103,7 @@ public class Hood extends SubsystemBase implements Tunable {
     }
 
     private boolean wantToMove() {
-        return desiredVoltage.abs(Volts) > 0 || (angleBounds.contains(desiredAngle) && !isAtAngle(desiredAngle));
+        return desiredVoltage.abs(Volts) > 0;
     }
 
     private boolean isMoving() {
@@ -114,15 +116,18 @@ public class Hood extends SubsystemBase implements Tunable {
 
     public void setVoltage(Voltage voltage) {
         voltage = voltageBounds.clamp(voltage);
+        if (calibrated && !angleBounds.contains(getAngle())) voltage = Volts.zero();
         io.setVoltage(voltage);
         desiredVoltage = voltage;
     }
 
     public Voltage calculatePID(Angle targetAngle) {
         targetAngle = angleBounds.clamp(targetAngle);
-        if (isAtAngle(targetAngle)) return Volts.zero();
         desiredAngle = targetAngle;
-        return Volts.of(pidController.calculate(getAngle().in(Rotations), targetAngle.in(Rotations)));
+        if (isAtAngle(targetAngle)) return Volts.zero();
+        Voltage voltageResult = Volts.of(pidController.calculate(getAngle().in(Rotations), targetAngle.in(Rotations)));
+        fieldsTable.recordOutput("voltage result PID", voltageResult);
+        return voltageResult;
     }
 
     public void resetCalibration() {
@@ -141,7 +146,7 @@ public class Hood extends SubsystemBase implements Tunable {
 
     @Override
     public void initTunable(TunableBuilder builder) {
-        builder.addChild("Angle RotationalSensorHelper", angleHelper);
+        // builder.addChild("Angle RotationalSensorHelper", angleHelper);
         builder.addChild("Angle Bounds", angleBounds);
         builder.addChild("Voltage Bounds", voltageBounds);
         builder.addChild("PID Controller", pidController);

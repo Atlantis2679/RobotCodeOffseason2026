@@ -35,9 +35,9 @@ public final class RobotMap {
 
     public static final int SLAPTAKE_ID = 40;
 
-    public static final int FLYWHEEL1_ID = 20; //Leader
-    public static final int FLYWHEEL2_ID = 21; 
-    public static final int FLYWHEEL3_ID = 22; //Followers
+    public static final int FLYWHEEL1_ID = 20;  // Leader
+    public static final int FLYWHEEL2_ID = 21;  // Followers:
+    public static final int FLYWHEEL3_ID = 22;
     public static final int FLYWHEEL4_ID = 23;
 
     public static final int HOOD_ID = 24;
@@ -50,5 +50,8 @@ public final class RobotMap {
 
   public static final class DIO {
     public static final int SLAPTAKE_ENCODER_ID = 0;
+    public static final int HOOD_RELATIVE_A_ENCODER_ID = 9;
+    public static final int HOOD_RELATIVE_B_ENCODER_ID = 9;
+    public static final int HOOD_ABSOLUTE_ENCODER_ID = 9;
   }
 }

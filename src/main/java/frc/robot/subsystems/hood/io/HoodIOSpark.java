@@ -4,6 +4,7 @@ import static edu.wpi.first.units.Units.Amps;
 import static edu.wpi.first.units.Units.Rotations;
 import static frc.robot.RobotMap.CANBUS.HOOD_ID;
 import static frc.robot.subsystems.hood.HoodConstants.CURRENT_LIMIT;
+import static frc.robot.subsystems.hood.HoodConstants.GEAR_RATIO;
 
 import com.revrobotics.spark.SparkMax;
 import com.revrobotics.PersistMode;
@@ -24,6 +25,8 @@ public class HoodIOSpark extends HoodIO {
     public HoodIOSpark(LogFieldsTable fieldsTable) {
         super(fieldsTable);
         config.idleMode(IdleMode.kBrake);
+        config.inverted(true);
+        config.encoder.positionConversionFactor(1.0);
         setCurrentLimit(CURRENT_LIMIT);
         motor.configure(config, ResetMode.kNoResetSafeParameters, PersistMode.kPersistParameters);
     }
@@ -35,12 +38,13 @@ public class HoodIOSpark extends HoodIO {
 
     @Override
     protected Angle getAngle() {
-        return Rotations.of(motor.getEncoder().getPosition());
+        return Rotations.of(motor.getEncoder().getPosition()).div(GEAR_RATIO);
     }
 
     @Override
     public void setCurrentLimit(Current newCurrentLimit) {
         config.smartCurrentLimit((int) newCurrentLimit.in(Amps));
+        motor.configure(config, ResetMode.kNoResetSafeParameters, PersistMode.kNoPersistParameters);
     }
 
     @Override

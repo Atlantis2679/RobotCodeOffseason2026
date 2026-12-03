@@ -26,6 +26,7 @@ public class HoodCommands {
         TunablesManager.add("TunableSetVoltages/HoodSetVoltage", tunableSetVoltage().fullTunable());
         TunablesManager.add("Hood/Cosine Follower", cosineWaveFollower().fullTunable());
         TunablesManager.add("Hood/Tunable Homing", tunableHoming().fullTunable());
+        TunablesManager.add("Hood/Tunable ReachAngle", tunableGoToAngle().fullTunable());
     }
 
     public Command reachAngle(Supplier<Angle> angleSupplier) {
@@ -39,6 +40,14 @@ public class HoodCommands {
             DoubleHolder voltage = tunablesTable.addNumber("Voltage (Volt)", 0.0);
             return hood.run(() -> hood.setVoltage(Volts.of(voltage.get()))).finallyDo(hood::stop)
                     .withName("Tunable Set Voltage");
+        });
+    }
+
+    public TunableCommand tunableGoToAngle(){
+        return TunableCommand.wrap((tunablesTable) -> {
+            DoubleHolder angle = tunablesTable.addNumber("Angle (Deg)", 0.0);
+            return reachAngle(() -> Degrees.of(angle.get())).finallyDo(hood::stop)
+                .withName("Tunable Go To Angle");
         });
     }
 
