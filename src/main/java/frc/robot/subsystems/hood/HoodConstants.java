@@ -28,7 +28,7 @@ public final class HoodConstants {
     public static final Angle MAX_ANGLE = Degrees.of(50.5);
     public static final Angle MIN_ANGLE = Degrees.of(10.5);
 
-    public static final Angle REACH_ANGLE_THRESHOLD = Degrees.of(0.3);
+    public static final Angle REACH_ANGLE_THRESHOLD = Degrees.of(0.5);
 
     public static final Angle ENCODER_OFFSET = Degrees.of(5.3);
 

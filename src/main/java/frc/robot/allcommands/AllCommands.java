@@ -16,6 +16,7 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import frc.robot.subsystems.flywheel.Flywheel;
 import frc.robot.subsystems.flywheel.FlywheelCommands;
+import frc.robot.subsystems.flywheel.FlywheelConstants;
 import frc.robot.subsystems.hood.Hood;
 import frc.robot.subsystems.hood.HoodCommands;
 import frc.robot.subsystems.index.Index;
@@ -101,13 +102,17 @@ public class AllCommands {
         )));
     }
 
-    public Command shot(Supplier<AngularVelocity> flywheelVelocity, Supplier<Angle> hoodAngle) {
+    public Command shoot(Supplier<AngularVelocity> flywheelVelocity, Supplier<Angle> hoodAngle) {
         return shotWithParams(
             flywheelVelocity,
             hoodAngle,
             () -> INDEX_VOLTAGE,
             () -> ROLLER_VOLTAGE
         ).withName("Shoot");
+    }
+
+    public Command delivery() {
+        return shoot(() -> FlywheelConstants.MAX_VELOCITY, () -> Degrees.of(45));
     }
     
     public TunableCommand tunableShoot() {

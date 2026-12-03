@@ -24,6 +24,7 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 import frc.robot.allcommands.AllCommands;
+import frc.robot.shooting.ShotControl;
 // import frc.robot.shooting.ShotControl;
 import frc.robot.subsystems.flywheel.Flywheel;
 import frc.robot.subsystems.hood.Hood;
@@ -35,6 +36,7 @@ import frc.robot.subsystems.swerve.Swerve;
 import frc.robot.subsystems.swerve.SwerveCommands;
 import frc.robot.subsystems.swerve.SwerveConstants.PathPlanner;
 import frc.robot.subsystems.vision.Vision;
+import frc.robot.utils.CommandsUtils;
 import frc.robot.utils.NaturalXboxController;
 import team2679.atlantiskit.tunables.Tunable;
 import team2679.atlantiskit.tunables.TunableBuilder;
@@ -62,7 +64,7 @@ public class RobotContainer {
 
     private static Alliance lastAlliance = Alliance.Red;
 
-    // private final ShotControl shotControl = new ShotControl();
+    private final ShotControl shotControl = new ShotControl();
 
     private SendableChooser<Command> autoChooser = null;
 
@@ -117,19 +119,19 @@ public class RobotContainer {
     }
 
     public void configureOperator() {
-        // TunablesManager.add("Shot Control", shotControl);
+        TunablesManager.add("Shot Control", shotControl);
 
-        // operatorController.x().whileTrue(allCommands.intake());
-        // operatorController.a().whileTrue(allCommands.delivery());
+        operatorController.x().whileTrue(allCommands.intake());
+        operatorController.a().whileTrue(allCommands.delivery());
 
-        // hood.setDefaultCommand(allCommands.hoodFollow(shotControl::getAngle));
+        hood.setDefaultCommand(allCommands.hoodFollow(shotControl::getAngle));
 
-        // Command shotCommand = CommandsUtils.dynamicSwitchBetweenCommands(
-        //     shotControl::shoot,
-        //     allCommands.shoot(shotControl::getRpm, shotControl::getAngle),
-        //     allCommands.getReadyToShoot(shotControl::getRpm, shotControl::getAngle));
+        Command shotCommand = CommandsUtils.dynamicSwitchBetweenCommands(
+            shotControl::shoot,
+            allCommands.shoot(shotControl::getRpm, shotControl::getAngle),
+            allCommands.getReadyToShoot(shotControl::getRpm, shotControl::getAngle));
         
-        // operatorController.rightTrigger().whileTrue(shotCommand);
+        operatorController.rightTrigger().whileTrue(shotCommand);
 
         // operatorController.leftBumper().whileTrue(allCommands.manualController(
         //     () -> operatorController.getRightTriggerAxis() * (operatorController.rightBumper().getAsBoolean() ? -1 : 1),
@@ -142,12 +144,12 @@ public class RobotContainer {
         //     operatorController::getRightX,
         //     operatorController::getLeftY));
 
-        // operatorController.povLeft().whileTrue(allCommands.fourbarClose());
-        // operatorController.povRight().whileTrue(allCommands.fourbarOpen());
-        // operatorController.povUp().onTrue(new InstantCommand(() -> shotControl.adjustRpmOffset(25)).ignoringDisable(true));
-        // operatorController.povDown().onTrue(new InstantCommand(() -> shotControl.adjustRpmOffset(-25)).ignoringDisable(true));
-        // operatorController.y().and(operatorController.leftBumper().negate()).onTrue(new InstantCommand(() -> shotControl.adjustHoodOffset(2.5)).ignoringDisable(true));
-        // operatorController.b().and(operatorController.leftBumper().negate()).onTrue(new InstantCommand(() -> shotControl.adjustHoodOffset(-2.5)).ignoringDisable(true));
+        operatorController.povLeft().whileTrue(allCommands.closeSlptake());
+        operatorController.povRight().whileTrue(allCommands.openSlaptake());
+        operatorController.povUp().onTrue(new InstantCommand(() -> shotControl.adjustRpmOffset(25)).ignoringDisable(true));
+        operatorController.povDown().onTrue(new InstantCommand(() -> shotControl.adjustRpmOffset(-25)).ignoringDisable(true));
+        operatorController.y().and(operatorController.leftBumper().negate()).onTrue(new InstantCommand(() -> shotControl.adjustHoodOffset(2.5)).ignoringDisable(true));
+        operatorController.b().and(operatorController.leftBumper().negate()).onTrue(new InstantCommand(() -> shotControl.adjustHoodOffset(-2.5)).ignoringDisable(true));
 
         // operatorController.axisGreaterThan(Axis.kRightY.value, 0.1).whileTrue(allCommands.manualFourbar(() -> -operatorController.getRightY()));
         // operatorController.axisLessThan(Axis.kRightY.value, -0.1).whileTrue(allCommands.manualFourbar(() -> -operatorController.getRightY()));
@@ -158,8 +160,7 @@ public class RobotContainer {
 
         operatorController.leftStick().onTrue(allCommands.rehomeHood());
 
-        // TunablesManager.add("Tunable Shoot Command", allCommands.tunableShoot().fullTunable());
-        // TunablesManager.add("Tunable Shoot With Passing", allCommands.tunableShootWithPassing().fullTunable());
+        TunablesManager.add("Tunable Shoot Command", allCommands.tunableShoot().fullTunable());
     }
 
     public void configureAuto() {
@@ -179,12 +180,12 @@ public class RobotContainer {
                 }, PathPlanner.FOLLOWING_CONTROLLER, PathPlanner.ROBOT_CONFIG, RobotContainer::isRedAlliance);
         
         NamedCommands.registerCommand("stopAll", allCommands.stopAll());
-        // NamedCommands.registerCommand("startIntake", allCommands.intake());
+        NamedCommands.registerCommand("startIntake", allCommands.intake());
         // NamedCommands.registerCommand("stopIntake", allCommands.stopIntake());
-        // NamedCommands.registerCommand("shoot", allCommands.shoot(shotControl::getRpm, shotControl::getAngle));
+        NamedCommands.registerCommand("shoot", allCommands.shoot(shotControl::getRpm, shotControl::getAngle));
 
         autoChooser = AutoBuilder.buildAutoChooser();
-        // autoChooser.addOption("Just shoot mid", allCommands.shoot(shotControl::getRpm, shotControl::getAngle));
+        autoChooser.addOption("Just Shoot Mid", allCommands.shoot(shotControl::getRpm, shotControl::getAngle));
         SmartDashboard.putData("Auto Chooser", autoChooser);
 
         autoChooser.onChange((command) -> {
@@ -213,14 +214,14 @@ public class RobotContainer {
     }
 
     public void periodicUpdate() {
-        // shotControl.update(
-        //     PoseEstimator.getInstance().getEstimatedPose(),
-        //     isRedAlliance(),
-        //     swerve.getFieldRelativeChassisSpeeds(),
-        //     swerve.getRobotRelativeChassisSpeeds(),
-        //     swerve.getRobotPitchDeg(),
-        //     swerve.getRobotRollDeg()
-        // );
+        shotControl.update(
+            PoseEstimator.getInstance().getEstimatedPose(),
+            isRedAlliance(),
+            swerve.getFieldRelativeChassisSpeeds(),
+            swerve.getRobotRelativeChassisSpeeds(),
+            swerve.getRobotPitchDeg(),
+            swerve.getRobotRollDeg()
+        );
     }
 
     public static boolean isRedAlliance() {

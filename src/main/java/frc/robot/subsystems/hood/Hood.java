@@ -116,7 +116,10 @@ public class Hood extends SubsystemBase implements Tunable {
 
     public void setVoltage(Voltage voltage) {
         voltage = voltageBounds.clamp(voltage);
-        if (calibrated && !angleBounds.contains(getAngle())) voltage = Volts.zero();
+        if (calibrated &&
+            (getAngle().lt(angleBounds.lowerBound()) && voltage.lt(Volts.zero()) ||
+            (getAngle().gt(angleBounds.upperBound()) && voltage.gt(Volts.zero())))
+        ) voltage = Volts.zero();
         io.setVoltage(voltage);
         desiredVoltage = voltage;
     }
