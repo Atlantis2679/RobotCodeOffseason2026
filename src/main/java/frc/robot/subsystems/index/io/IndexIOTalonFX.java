@@ -7,6 +7,7 @@ import static frc.robot.subsystems.index.IndexConstants.*;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
+import com.ctre.phoenix6.signals.NeutralModeValue;
 
 import edu.wpi.first.units.Units;
 import edu.wpi.first.units.measure.Current;
@@ -30,6 +31,7 @@ public class IndexIOTalonFX extends IndexIO{
         motorConfig.CurrentLimits.SupplyCurrentLowerLimit = SUPPLY_CURRENT_LOWER_TIME.in(Seconds);
 
         motorConfig.MotorOutput.Inverted = InvertedValue.Clockwise_Positive;
+        motorConfig.MotorOutput.NeutralMode = NeutralModeValue.Brake;
 
         PhoenixUtils.tryUntilOk(5, () -> motor.getConfigurator().apply(motorConfig));
     }

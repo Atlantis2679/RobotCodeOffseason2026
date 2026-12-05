@@ -39,7 +39,7 @@ public class ShotControl implements Tunable {
 
     public ShotControl() {
         sim = new ProjectileSimulator(PARAMETERS);
-        lut = sim.generateVariableAngleShotLUT(MIN_ANGLE.in(Degrees), MAX_ANGLE.in(Degrees), ANGLE_STEP.in(Degrees));
+        lut = sim.generateVariableAngleShotLUT(90 - MAX_ANGLE.in(Degrees), 90 - MIN_ANGLE.in(Degrees), ANGLE_STEP.in(Degrees));
         shotCalculator = new ShotCalculator(CONFIG);
         shotCalculator.loadShotLUT(lut);
     }
@@ -74,16 +74,16 @@ public class ShotControl implements Tunable {
         return RPM.of(shotParams.rpm());
     }
 
-    public Angle getAngle() {
-        return Degrees.of(shotCalculator.getHoodAngle(shotParams.solvedDistanceM()) + hoodAdjusment);
+    public Angle getHoodAngle() {
+        return Degrees.of(90 - shotCalculator.getHoodAngle(shotParams.solvedDistanceM()) + hoodAdjusment);
     }
 
     public double getDriveRotationRPS() {
         return shotParams.driveAngularVelocityRadPerSec() / (2 * Math.PI);
     }
 
-    public double getDriveAngleDegrees() {
-        return shotParams.driveAngle().getDegrees();
+    public Angle getDriveAngle() {
+        return shotParams.driveAngle().getMeasure();
     }
 
     public boolean shoot() {

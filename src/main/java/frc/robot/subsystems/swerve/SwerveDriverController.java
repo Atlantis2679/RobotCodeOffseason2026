@@ -4,6 +4,8 @@ import java.util.function.BooleanSupplier;
 import java.util.function.DoubleSupplier;
 import java.util.function.Supplier;
 
+import org.littletonrobotics.junction.Logger;
+
 import edu.wpi.first.math.controller.PIDController;
 import edu.wpi.first.math.filter.SlewRateLimiter;
 import edu.wpi.first.units.AngleUnit;
@@ -35,13 +37,14 @@ public class SwerveDriverController extends TunableCommand {
 
   private DoubleHolder maxAngularVelocityRPS = tunablesTable.addNumber("Max Angular Velocity RPS",
     DRIVER_MAX_ANGULAR_VELOCITY_RPS);
+  private DoubleHolder autoTurnKS = tunablesTable.addNumber("Auto Turn Ks", 0.0);
   private SendableChooser<Double> velocityMultiplierChooser = new SendableChooser<>();
 
   private final SlewRateLimiter forwardSlewRateLimiter = new SlewRateLimiter(DRIVER_ACCELERATION_LIMIT_MPS);
   private final SlewRateLimiter sidewaysSlewRateLimiter = new SlewRateLimiter(DRIVER_ACCELERATION_LIMIT_MPS);
   private final SlewRateLimiter rotationSlewRateLimiter = new SlewRateLimiter(DRIVER_ANGULAR_ACCELERATION_LIMIT_RPS);
 
-  private final Bounds<AngleUnit, Angle> autoTurnAngleBounds = new Bounds<>(Rotations.zero(), Rotations.one());
+  private final Bounds<AngleUnit, Angle> autoTurnAngleBounds = new Bounds<>(Rotations.of(-0.5), Rotations.of(0.5));
   private final PIDController autoTurnPIDController = new PIDController(AUTO_TURN_KP, AUTO_TURN_KI, AUTO_TURN_KD);
 
   public SwerveDriverController(Swerve swerve, DoubleSupplier forwardSupplier, DoubleSupplier sidewaysSupplier,
@@ -57,7 +60,7 @@ public class SwerveDriverController extends TunableCommand {
     this.isFieldRelative = isFieldRelative;
     this.isSensetiveMode = isSensetiveMode;
 
-    autoTurnPIDController.enableContinuousInput(AUTO_TURN_KD, MAX_SPEED_MPS);
+    autoTurnPIDController.enableContinuousInput(-0.5, 0.5);
 
     velocityMultiplierChooser.setDefaultOption("REGULAR (100%)", 1.0);
     velocityMultiplierChooser.addOption("TEENEGER (75%)", 0.75);
@@ -90,10 +93,10 @@ public class SwerveDriverController extends TunableCommand {
       precentageRotation *= SENSETIVE_ROTATION_MULTIPLIER;
     }
 
-    if (autoTurn.getAsBoolean() && precentageRotation > 0) {
+    if (autoTurn.getAsBoolean() && precentageRotation == 0) {
       precentageRotation = autoTurnPIDController.calculate(
-        PoseEstimator.getInstance().getEstimatedPose().getRotation().getRotations(),
-        autoTurnAngleBounds.wrap(autoTurnAngle.get()).in(Rotations));
+        autoTurnAngleBounds.wrap(PoseEstimator.getInstance().getEstimatedPose().getRotation().getMeasure()).in(Rotations),
+        autoTurnAngleBounds.wrap(autoTurnAngle.get()).in(Rotations)) + autoTurnKS.get();
       precentageRotation *= SENSETIVE_ROTATION_MULTIPLIER;
     }
 

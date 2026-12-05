@@ -28,6 +28,7 @@ import frc.robot.shooting.ShotControl;
 // import frc.robot.shooting.ShotControl;
 import frc.robot.subsystems.flywheel.Flywheel;
 import frc.robot.subsystems.hood.Hood;
+import frc.robot.subsystems.hood.HoodConstants;
 import frc.robot.subsystems.index.Index;
 import frc.robot.subsystems.poseestimation.PoseEstimator;
 import frc.robot.subsystems.roller.Roller;
@@ -99,7 +100,7 @@ public class RobotContainer {
                 driverController::getLeftY,
                 driverController::getLeftX,
                 driverController::getRightX,
-                shotControl::getAngle,
+                shotControl::getDriveAngle,
                 operatorController.rightTrigger(),
                 driverController.leftBumper().negate()::getAsBoolean,
                 driverController.rightBumper()::getAsBoolean);
@@ -126,12 +127,12 @@ public class RobotContainer {
         operatorController.x().whileTrue(allCommands.intake());
         operatorController.a().whileTrue(allCommands.delivery());
 
-        hood.setDefaultCommand(allCommands.hoodFollow(shotControl::getAngle));
+        hood.setDefaultCommand(allCommands.hoodFollow(() -> HoodConstants.MIN_ANGLE));
 
         Command shotCommand = CommandsUtils.dynamicSwitchBetweenCommands(
             shotControl::shoot,
-            allCommands.shoot(shotControl::getRpm, shotControl::getAngle),
-            allCommands.getReadyToShoot(shotControl::getRpm, shotControl::getAngle));
+            allCommands.shoot(shotControl::getRpm, shotControl::getHoodAngle),
+            allCommands.getReadyToShoot(shotControl::getRpm, shotControl::getHoodAngle));
         
         operatorController.rightTrigger().whileTrue(shotCommand);
 
@@ -184,10 +185,10 @@ public class RobotContainer {
         NamedCommands.registerCommand("stopAll", allCommands.stopAll());
         NamedCommands.registerCommand("startIntake", allCommands.intake());
         // NamedCommands.registerCommand("stopIntake", allCommands.stopIntake());
-        NamedCommands.registerCommand("shoot", allCommands.shoot(shotControl::getRpm, shotControl::getAngle));
+        NamedCommands.registerCommand("shoot", allCommands.shoot(shotControl::getRpm, shotControl::getHoodAngle));
 
         autoChooser = AutoBuilder.buildAutoChooser();
-        autoChooser.addOption("Just Shoot Mid", allCommands.shoot(shotControl::getRpm, shotControl::getAngle));
+        autoChooser.addOption("Just Shoot Mid", allCommands.shoot(shotControl::getRpm, shotControl::getHoodAngle));
         SmartDashboard.putData("Auto Chooser", autoChooser);
 
         autoChooser.onChange((command) -> {

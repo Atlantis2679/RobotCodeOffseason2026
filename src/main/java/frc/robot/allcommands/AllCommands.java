@@ -97,7 +97,7 @@ public class AllCommands {
             .debounce(0.15, DebounceType.kFalling);
         return Commands.parallel(
             getReadyToShoot(flywheelVelocity, hoodAngle),
-            indexCMDs.spin(INDEX_BACKWARDS_VOLTAGE).withTimeout(Seconds.of(0.5)).andThen(
+            indexCMDs.spin(INDEX_BACKWARDS_VOLTAGE).withTimeout(Seconds.of(0.25)).andThen(
                 CommandsUtils.dynamicSwitchBetweenCommands(ready,
                     Commands.parallel(
                         indexCMDs.spin(indexVoltage),

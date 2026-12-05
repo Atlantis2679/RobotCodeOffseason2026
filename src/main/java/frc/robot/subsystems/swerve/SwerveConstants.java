@@ -108,8 +108,8 @@ public final class SwerveConstants {
         public static final double SENSETIVE_TRANSLATION_MULTIPLIER = 0.3;
         public static final double SENSETIVE_ROTATION_MULTIPLIER = 0.3;
 
-        public static final double AUTO_TURN_KP = 0.0;
+        public static final double AUTO_TURN_KP = 12.5;
         public static final double AUTO_TURN_KI = 0.0;
-        public static final double AUTO_TURN_KD = 0.0;
+        public static final double AUTO_TURN_KD = 2.5;
     }
 }

@@ -15,7 +15,7 @@ public final class SlaptakeConstants {
     public static final Voltage OPEN_VOLTAGE = Units.Volts.of(7);
     public static final Voltage CLOSE_VOLTAGE = Units.Volts.of(-3);
 
-    public static final Angle ENCODER_OFFSET = Units.Degrees.of(64.9);
+    public static final Angle ENCODER_OFFSET = Units.Degrees.of(58.9);
 
     public static final double KP = 0;
     public static final double KI = 0;

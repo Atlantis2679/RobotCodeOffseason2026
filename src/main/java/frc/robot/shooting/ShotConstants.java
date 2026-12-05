@@ -21,7 +21,7 @@ public final class ShotConstants {
         0.51,
         0.1016,
         1.83,
-        0.611, // This
+        0.4125, // This
         45.0,
         0.005,
         1500,
@@ -32,8 +32,8 @@ public final class ShotConstants {
 
     public static final ShotCalculator.Config CONFIG = new ShotCalculator.Config();
     static {
-        CONFIG.launcherOffsetX = 0.293653;
-        CONFIG.launcherOffsetY = 0.009185;
+        CONFIG.launcherOffsetX = 0.183;
+        CONFIG.launcherOffsetY = 0.0;
     }
 
     public static final Angle MAX_ANGLE_DEG = HoodConstants.MAX_ANGLE;
@@ -44,7 +44,7 @@ public final class ShotConstants {
     
     public static final Translation2d BLUE_HUB = new Translation2d(4.6, 4.035);
     public static final Translation2d RED_HUB = FlippingUtil.flipFieldPosition(BLUE_HUB);
-    public static final Translation2d RED_HUB_HEADING = new Translation2d(0, 0);
+    public static final Translation2d RED_HUB_HEADING = new Translation2d(-1, 0);
     public static final Translation2d BLUE_HUB_HEADING = new Translation2d(1, 0);
 
     public static final double SHOT_CONFIDENCE_FILTER_THRESHOLD = 60;
