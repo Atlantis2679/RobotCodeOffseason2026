@@ -41,10 +41,10 @@ public class ShotControl implements Tunable {
         sim = new ProjectileSimulator(PARAMETERS);
         lut = sim.generateVariableAngleShotLUT(MIN_ANGLE.in(Degrees), MAX_ANGLE.in(Degrees), ANGLE_STEP.in(Degrees));
         shotCalculator = new ShotCalculator(CONFIG);
+        shotCalculator.loadShotLUT(lut);
     }
 
     public void update(Pose2d robotPose, boolean isRedAlliance, ChassisSpeeds fieldSpeeds, ChassisSpeeds robotSpeeds, double robotPitchDeg, double robotRollDeg) {
-        shotCalculator.loadShotLUT(lut);
         Translation2d target = isRedAlliance ? RED_HUB : BLUE_HUB;
         Translation2d targetHeading = isRedAlliance ? RED_HUB_HEADING : BLUE_HUB_HEADING;
         ShotInputs inputs = new ShotInputs(robotPose, fieldSpeeds, robotSpeeds, target,

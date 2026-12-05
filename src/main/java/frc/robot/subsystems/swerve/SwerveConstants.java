@@ -32,7 +32,7 @@ public final class SwerveConstants {
         public static final double TURN_MOTOR_KD = 0;
 
         public static final double MAX_VOLTAGE = 12;
-        public static final double MAX_SPEED_MPS = 5;
+        public static final double MAX_SPEED_MPS = 4.75;
         // Also used as a refrence for percantage speed calculation - so lowering this
         // MAY cause the modules to faster
         // - always calibrate before changing!
@@ -46,16 +46,16 @@ public final class SwerveConstants {
         public static final double WHEEL_CIRCUMFERENCE_METERS = 2 * Math.PI * WHEEL_RADIUS_METERS;
 
         public static final double[] OFFSETS = {
-                -91.669921875 + 90,
-                -62.05078125 + 90,
-                -131.66015625,
-                -31.904296875,
+                -91.669921875 + 270,
+                -62.05078125 + 270,
+                -131.66015625 + 180,
+                -31.904296875 + 180,
         };
 
-        public static final double DRIVE_STATOR_CURRENT_LIMIT = 90;
+        public static final double DRIVE_STATOR_CURRENT_LIMIT = 80;
         public static final double TURN_STATOR_CURRENT_LIMIT = 30;
 
-        public static final double DRIVE_SUPPLY_CURRENT_LIMIT = 60;
+        public static final double DRIVE_SUPPLY_CURRENT_LIMIT = 50;
         public static final double DRIVE_SUPPLY_CURRENT_LOWER_LIMIT = 40;
         public static final double DRIVE_SUPPLY_CURRENT_LOWER_TIME = 1;
     }
@@ -84,7 +84,7 @@ public final class SwerveConstants {
     public static final class PathPlanner {
         public static final double FRICTION_WITH_CARPET = 1;
         public static final double ROBOT_MASS_KG = 59.4;
-        public static final double MOMENT_OF_INERTIA = 4.3;
+        public static final double MOMENT_OF_INERTIA = 7.66449487213;
 
         public static final ModuleConfig MODULES_CONFIG = new ModuleConfig(Modules.WHEEL_RADIUS_METERS,
                 Modules.MAX_SPEED_MPS,
@@ -102,10 +102,14 @@ public final class SwerveConstants {
     }
 
     public static final class DriverController {
-        public static final double DRIVER_MAX_ANGULAR_VELOCITY_RPS = 4;
+        public static final double DRIVER_MAX_ANGULAR_VELOCITY_RPS = 6;
         public static final double DRIVER_ACCELERATION_LIMIT_MPS = 12;
-        public static final double DRIVER_ANGULAR_ACCELERATION_LIMIT_RPS =  Math.toRadians(720);
+        public static final double DRIVER_ANGULAR_ACCELERATION_LIMIT_RPS = 12;
         public static final double SENSETIVE_TRANSLATION_MULTIPLIER = 0.3;
         public static final double SENSETIVE_ROTATION_MULTIPLIER = 0.3;
+
+        public static final double AUTO_TURN_KP = 0.0;
+        public static final double AUTO_TURN_KI = 0.0;
+        public static final double AUTO_TURN_KD = 0.0;
     }
 }

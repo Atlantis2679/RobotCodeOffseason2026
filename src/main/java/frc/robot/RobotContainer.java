@@ -99,6 +99,8 @@ public class RobotContainer {
                 driverController::getLeftY,
                 driverController::getLeftX,
                 driverController::getRightX,
+                shotControl::getAngle,
+                operatorController.rightTrigger(),
                 driverController.leftBumper().negate()::getAsBoolean,
                 driverController.rightBumper()::getAsBoolean);
 
@@ -144,8 +146,8 @@ public class RobotContainer {
         //     operatorController::getRightX,
         //     operatorController::getLeftY));
 
-        operatorController.povLeft().whileTrue(allCommands.closeSlptake());
-        operatorController.povRight().whileTrue(allCommands.openSlaptake());
+        operatorController.povLeft().whileTrue(allCommands.openSlaptake());
+        operatorController.povRight().whileTrue(allCommands.closeSlptake());
         operatorController.povUp().onTrue(new InstantCommand(() -> shotControl.adjustRpmOffset(25)).ignoringDisable(true));
         operatorController.povDown().onTrue(new InstantCommand(() -> shotControl.adjustRpmOffset(-25)).ignoringDisable(true));
         operatorController.y().and(operatorController.leftBumper().negate()).onTrue(new InstantCommand(() -> shotControl.adjustHoodOffset(2.5)).ignoringDisable(true));

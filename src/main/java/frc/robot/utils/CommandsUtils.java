@@ -14,7 +14,7 @@ public class CommandsUtils {
             BooleanSupplier switchToSecond,
             Command first, Command second) {
         return Commands.repeatingSequence(
-            first.until(switchToSecond),
-            second.until(switchToFirst));
+            first.onlyIf(switchToFirst).until(switchToSecond),
+            second.onlyIf(switchToSecond).until(switchToFirst));
     }
 }

@@ -13,7 +13,7 @@ public final class FlywheelConstants {
     public static final Time SUPPLY_CURRENT_LOWER_TIME = Units.Seconds.of(2);
 
     public static final Voltage MAX_VOLTAGE = Units.Volts.of(12);
-    public static final AngularVelocity MAX_VELOCITY = Units.RPM.of(4000);
+    public static final AngularVelocity MAX_VELOCITY = Units.RPM.of(3200);
 
     public static final AngularVelocity VELOCITY_TOLERANCE = Units.RPM.of(70);
 

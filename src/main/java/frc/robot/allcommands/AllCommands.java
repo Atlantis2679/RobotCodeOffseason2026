@@ -6,14 +6,18 @@ import static edu.wpi.first.units.Units.Seconds;
 import static edu.wpi.first.units.Units.Volts;
 import static frc.robot.allcommands.AllCommandsConstants.*;
 
+import java.util.function.BooleanSupplier;
 import java.util.function.DoubleSupplier;
 import java.util.function.Supplier;
 
+import edu.wpi.first.math.filter.Debouncer.DebounceType;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.AngularVelocity;
+import edu.wpi.first.units.measure.Time;
 import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
+import edu.wpi.first.wpilibj2.command.button.Trigger;
 import frc.robot.subsystems.flywheel.Flywheel;
 import frc.robot.subsystems.flywheel.FlywheelCommands;
 import frc.robot.subsystems.flywheel.FlywheelConstants;
@@ -87,19 +91,22 @@ public class AllCommands {
     }
 
     private Command shotWithParams(Supplier<AngularVelocity> flywheelVelocity, Supplier<Angle> hoodAngle,
-        Supplier<Voltage> indexVoltage, Supplier<Voltage> rollerVoltage) {
+        Supplier<Voltage> indexVoltage, Supplier<Voltage> rollerVoltage, Supplier<Time> slaptakeOpenTime, Supplier<Time> slaptakeCloseTime) {
+        BooleanSupplier ready = new Trigger(
+            () -> flywheel.isAtVelocity(flywheelVelocity.get()) && hood.isAtAngle(hoodAngle.get()))
+            .debounce(0.15, DebounceType.kFalling);
         return Commands.parallel(
             getReadyToShoot(flywheelVelocity, hoodAngle),
             indexCMDs.spin(INDEX_BACKWARDS_VOLTAGE).withTimeout(Seconds.of(0.5)).andThen(
-                CommandsUtils.dynamicSwitchBetweenCommands(
-                () -> flywheel.isAtVelocity(flywheelVelocity.get()) && hood.isAtAngle(hoodAngle.get()),
-                Commands.parallel(
-                    indexCMDs.spin(indexVoltage),
-                    slaptakeCMDs.close(),
-                    rollerCMDs.spin(rollerVoltage)
-                ),
-                Commands.none()
-        )));
+                CommandsUtils.dynamicSwitchBetweenCommands(ready,
+                    Commands.parallel(
+                        indexCMDs.spin(indexVoltage),
+                        Commands.repeatingSequence(
+                            slaptakeCMDs.close().withTimeout(slaptakeCloseTime.get()),
+                            slaptakeCMDs.open().withTimeout(slaptakeOpenTime.get())),
+                        rollerCMDs.spin(rollerVoltage)),
+                    Commands.idle()))
+        ).withName("Shoot");
     }
 
     public Command shoot(Supplier<AngularVelocity> flywheelVelocity, Supplier<Angle> hoodAngle) {
@@ -107,8 +114,10 @@ public class AllCommands {
             flywheelVelocity,
             hoodAngle,
             () -> INDEX_VOLTAGE,
-            () -> ROLLER_VOLTAGE
-        ).withName("Shoot");
+            () -> ROLLER_VOLTAGE,
+            () -> SLAPTAKE_OPEN_TIME_SHOOT,
+            () -> SLAPTAKE_CLOSE_TIME_SHOOT
+        );
     }
 
     public Command delivery() {
@@ -119,13 +128,17 @@ public class AllCommands {
         return TunableCommand.wrap((tunablesTable) -> {
             DoubleHolder velocityHolder = tunablesTable.addNumber("Velocity RPM", 0.0);
             DoubleHolder hoodAngleHolder = tunablesTable.addNumber("Angle Degrees", 0.0);
-            DoubleHolder indexVoltageHolder = tunablesTable.addNumber("Index Voltage (Volts)", 0.0);
-            DoubleHolder rollerVoltageHolder = tunablesTable.addNumber("Roller Voltage (Volts)", 0.0);
+            DoubleHolder indexVoltageHolder = tunablesTable.addNumber("Index Voltage (Volts)", INDEX_VOLTAGE.in(Volts));
+            DoubleHolder rollerVoltageHolder = tunablesTable.addNumber("Roller Voltage (Volts)", ROLLER_VOLTAGE.in(Volts));
+            DoubleHolder slaptakeOpenTime = tunablesTable.addNumber("Slaptake Open Time (Sec)", 1.0);
+            DoubleHolder slaptakeCloseTime = tunablesTable.addNumber("Slaptake Close Time (Sec)", 1.0);
             return shotWithParams(
                 () -> RPM.of(velocityHolder.get()),
                 () -> Degrees.of(hoodAngleHolder.get()),
                 () -> Volts.of(indexVoltageHolder.get()),
-                () -> Volts.of(rollerVoltageHolder.get())
+                () -> Volts.of(rollerVoltageHolder.get()),
+                () -> Seconds.of(slaptakeOpenTime.get()),
+                () -> Seconds.of(slaptakeCloseTime.get())
             ).withName("tunableShoot");
         });
     }

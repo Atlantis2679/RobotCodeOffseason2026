@@ -2,15 +2,22 @@ package frc.robot.subsystems.swerve;
 
 import java.util.function.BooleanSupplier;
 import java.util.function.DoubleSupplier;
+import java.util.function.Supplier;
 
+import edu.wpi.first.math.controller.PIDController;
 import edu.wpi.first.math.filter.SlewRateLimiter;
+import edu.wpi.first.units.AngleUnit;
+import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
+import frc.robot.subsystems.poseestimation.PoseEstimator;
+import frc.robot.utils.MathUtils.Bounds;
 import team2679.atlantiskit.tunables.SendableType;
 import team2679.atlantiskit.tunables.TunableBuilder;
 import team2679.atlantiskit.tunables.TunablesTable;
 import team2679.atlantiskit.tunables.extensions.TunableCommand;
 import team2679.atlantiskit.valueholders.DoubleHolder;
 
+import static edu.wpi.first.units.Units.Rotations;
 import static frc.robot.subsystems.swerve.SwerveConstants.DriverController.*;
 import static frc.robot.subsystems.swerve.SwerveConstants.Modules.MAX_SPEED_MPS;
 
@@ -21,6 +28,8 @@ public class SwerveDriverController extends TunableCommand {
   private DoubleSupplier sidewaysSupplier;
   private DoubleSupplier forwardSupplier;
   private DoubleSupplier rotationsSupplier;
+  private Supplier<Angle> autoTurnAngle;
+  private BooleanSupplier autoTurn;
   private BooleanSupplier isFieldRelative;
   private BooleanSupplier isSensetiveMode;
 
@@ -32,16 +41,23 @@ public class SwerveDriverController extends TunableCommand {
   private final SlewRateLimiter sidewaysSlewRateLimiter = new SlewRateLimiter(DRIVER_ACCELERATION_LIMIT_MPS);
   private final SlewRateLimiter rotationSlewRateLimiter = new SlewRateLimiter(DRIVER_ANGULAR_ACCELERATION_LIMIT_RPS);
 
+  private final Bounds<AngleUnit, Angle> autoTurnAngleBounds = new Bounds<>(Rotations.zero(), Rotations.one());
+  private final PIDController autoTurnPIDController = new PIDController(AUTO_TURN_KP, AUTO_TURN_KI, AUTO_TURN_KD);
+
   public SwerveDriverController(Swerve swerve, DoubleSupplier forwardSupplier, DoubleSupplier sidewaysSupplier,
-      DoubleSupplier rotationsSupplier, BooleanSupplier isFieldRelative, BooleanSupplier isSensetiveMode) {
+      DoubleSupplier rotationsSupplier, Supplier<Angle> autoTurnAngle, BooleanSupplier autoTurn, BooleanSupplier isFieldRelative, BooleanSupplier isSensetiveMode) {
     this.swerve = swerve;
     addRequirements(swerve);
 
     this.sidewaysSupplier = sidewaysSupplier;
     this.forwardSupplier = forwardSupplier;
     this.rotationsSupplier = rotationsSupplier;
+    this.autoTurnAngle = autoTurnAngle;
+    this.autoTurn = autoTurn;
     this.isFieldRelative = isFieldRelative;
     this.isSensetiveMode = isSensetiveMode;
+
+    autoTurnPIDController.enableContinuousInput(AUTO_TURN_KD, MAX_SPEED_MPS);
 
     velocityMultiplierChooser.setDefaultOption("REGULAR (100%)", 1.0);
     velocityMultiplierChooser.addOption("TEENEGER (75%)", 0.75);
@@ -50,25 +66,34 @@ public class SwerveDriverController extends TunableCommand {
     velocityMultiplierChooser.addOption("EGG (10%)", 0.1);
 
     tunablesTable.addChild("velocity chooser", velocityMultiplierChooser);
+    tunablesTable.addChild("Auto Turn PID", autoTurnPIDController);
   }
 
   @Override
   public void initialize() {
+    autoTurnPIDController.reset();
   }
 
   @Override
   public void execute() {
     double velocityMultiplier = velocityMultiplierChooser.getSelected();
 
-    double precentageForward = forwardSupplier.getAsDouble() * velocityMultiplier;
-    double precentageSideways = sidewaysSupplier.getAsDouble() * velocityMultiplier;
+    double precentageForward = -forwardSupplier.getAsDouble() * velocityMultiplier;
+    double precentageSideways = -sidewaysSupplier.getAsDouble() * velocityMultiplier;
     double precentageRotation;
 
-    precentageRotation = -rotationsSupplier.getAsDouble() * velocityMultiplier;
+    precentageRotation = rotationsSupplier.getAsDouble() * velocityMultiplier;
 
     if (isSensetiveMode.getAsBoolean()) {
       precentageForward *= SENSETIVE_TRANSLATION_MULTIPLIER;
       precentageSideways *= SENSETIVE_TRANSLATION_MULTIPLIER;
+      precentageRotation *= SENSETIVE_ROTATION_MULTIPLIER;
+    }
+
+    if (autoTurn.getAsBoolean() && precentageRotation > 0) {
+      precentageRotation = autoTurnPIDController.calculate(
+        PoseEstimator.getInstance().getEstimatedPose().getRotation().getRotations(),
+        autoTurnAngleBounds.wrap(autoTurnAngle.get()).in(Rotations));
       precentageRotation *= SENSETIVE_ROTATION_MULTIPLIER;
     }
 

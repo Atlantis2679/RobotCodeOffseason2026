@@ -1,12 +1,14 @@
 package frc.robot.shooting;
 
 import static edu.wpi.first.units.Units.Degrees;
+import static edu.wpi.first.units.Units.RPM;
 
 import com.pathplanner.lib.util.FlippingUtil;
 
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.units.measure.Angle;
 import frc.robot.shooting.ProjectileSimulator.SimParameters;
+import frc.robot.subsystems.flywheel.FlywheelConstants;
 import frc.robot.subsystems.hood.HoodConstants;
 
 public final class ShotConstants {
@@ -14,15 +16,18 @@ public final class ShotConstants {
         0.215,
         0.1501,
         0.47,
-        0.2,
+        0.2, // This
         1.225,
-        0.43,
+        0.51,
         0.1016,
         1.83,
-        0.611,
+        0.611, // This
         45.0,
         0.005,
-        1500, 5500, 25, 5.0
+        1500,
+        FlywheelConstants.MAX_VELOCITY.in(RPM),
+        25,
+        5.0
     );
 
     public static final ShotCalculator.Config CONFIG = new ShotCalculator.Config();
