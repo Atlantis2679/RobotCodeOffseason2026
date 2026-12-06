@@ -84,23 +84,23 @@ public final class SwerveConstants {
     public static final class PathPlanner {
         public static final double FRICTION_WITH_CARPET = 1;
         public static final double ROBOT_MASS_KG = 59.4;
-        public static final double MOMENT_OF_INERTIA = 7.66449487213;
+        public static final double MOMENT_OF_INERTIA = 7.66;
 
         public static final ModuleConfig MODULES_CONFIG = new ModuleConfig(
                 Modules.WHEEL_RADIUS_METERS,
                 Modules.MAX_SPEED_MPS,
                 FRICTION_WITH_CARPET,
-                DCMotor.getKrakenX60(1),
+                DCMotor.getKrakenX60(1).withReduction(Modules.DRIVE_GEAR_RATIO),
                 Modules.DRIVE_SUPPLY_CURRENT_LIMIT,
-                4);
+                1);
 
         public static final RobotConfig ROBOT_CONFIG = new RobotConfig(
                 ROBOT_MASS_KG,
                 MOMENT_OF_INERTIA,
                 MODULES_CONFIG, MODULES_LOCATIONS);
 
-        public static final PIDConstants TRANSLATION_PID = new PIDConstants(5, 0, 0);
-        public static final PIDConstants ROTATION_PID = new PIDConstants(5, 0, 0);
+        public static final PIDConstants TRANSLATION_PID = new PIDConstants(4, 0, 0);
+        public static final PIDConstants ROTATION_PID = new PIDConstants(3.5, 0, 0);
 
         public static final PathFollowingController FOLLOWING_CONTROLLER = new PPHolonomicDriveController(
                 TRANSLATION_PID, ROTATION_PID);

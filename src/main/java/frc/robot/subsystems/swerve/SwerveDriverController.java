@@ -79,8 +79,8 @@ public class SwerveDriverController extends TunableCommand {
   public void execute() {
     double velocityMultiplier = velocityMultiplierChooser.getSelected();
 
-    double precentageForward = -forwardSupplier.getAsDouble() * velocityMultiplier;
-    double precentageSideways = -sidewaysSupplier.getAsDouble() * velocityMultiplier;
+    double precentageForward = forwardSupplier.getAsDouble() * velocityMultiplier;
+    double precentageSideways = sidewaysSupplier.getAsDouble() * velocityMultiplier;
     double precentageRotation;
 
     precentageRotation = rotationsSupplier.getAsDouble() * velocityMultiplier;

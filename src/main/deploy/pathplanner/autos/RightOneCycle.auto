@@ -17,7 +17,7 @@
               {
                 "type": "named",
                 "data": {
-                  "name": "startIntake"
+                  "name": null
                 }
               },
               {
@@ -32,7 +32,7 @@
         {
           "type": "named",
           "data": {
-            "name": "stopIntake"
+            "name": null
           }
         },
         {
