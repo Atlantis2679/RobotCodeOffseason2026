@@ -67,6 +67,10 @@ public class AllCommands {
         return openSlaptake().alongWith(rollerCMDs.spin(ROLLER_VOLTAGE)).withName("Intake");
     }
 
+    public Command stopIntake() {
+        return Commands.idle(roller, slaptake).withName("Stop Intake");
+    }
+
     public Command hoodFollow(Supplier<Angle> angleSupplier) {
         return hoodCMDs.reachAngle(angleSupplier);
     }
@@ -98,14 +102,15 @@ public class AllCommands {
         return Commands.parallel(
             getReadyToShoot(flywheelVelocity, hoodAngle),
             indexCMDs.spin(INDEX_BACKWARDS_VOLTAGE).withTimeout(Seconds.of(0.25)).andThen(
-                CommandsUtils.dynamicSwitchBetweenCommands(ready,
+                CommandsUtils.dynamicSwitchBetweenCommands(
+                    ready,
                     Commands.parallel(
                         indexCMDs.spin(indexVoltage),
                         Commands.repeatingSequence(
                             slaptakeCMDs.close().withTimeout(slaptakeCloseTime.get()),
                             slaptakeCMDs.open().withTimeout(slaptakeOpenTime.get())),
                         rollerCMDs.spin(rollerVoltage)),
-                    Commands.idle()))
+                    indexCMDs.spin(INDEX_BACKWARDS_VOLTAGE)))
         ).withName("Shoot");
     }
 

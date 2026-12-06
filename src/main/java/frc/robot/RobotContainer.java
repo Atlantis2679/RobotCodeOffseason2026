@@ -12,20 +12,19 @@ import com.pathplanner.lib.util.FlippingUtil;
 
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.wpilibj.Alert;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.PowerDistribution;
+import edu.wpi.first.wpilibj.Alert.AlertType;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
-// import edu.wpi.first.wpilibj.XboxController.Axis;
 import edu.wpi.first.wpilibj.smartdashboard.Field2d;
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
-// import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 import frc.robot.allcommands.AllCommands;
 import frc.robot.shooting.ShotControl;
-// import frc.robot.shooting.ShotControl;
 import frc.robot.subsystems.flywheel.Flywheel;
 import frc.robot.subsystems.hood.Hood;
 import frc.robot.subsystems.hood.HoodConstants;
@@ -117,7 +116,8 @@ public class RobotContainer {
                         driverController::getRightY).fullTunable());
 
         driverController.start().onTrue(new InstantCommand(() -> {
-            PoseEstimator.getInstance().resetYawZero();
+            // Reset with intake facing driver and NOT shooter because Tomer wants:
+            PoseEstimator.getInstance().resetYaw(Rotation2d.fromDegrees(RobotContainer.isRedAlliance() ? 180 : 0));
         }));
     }
 
@@ -175,16 +175,17 @@ public class RobotContainer {
 
         SmartDashboard.putData(field);
 
-        PathPlanner.ROBOT_CONFIG.hasValidConfig(); // Check that configs match GUI
+        @SuppressWarnings("resource")
+        Alert autoNotMatching = new Alert("Auto config not matching GUI!", AlertType.kWarning);
+        autoNotMatching.set(!PathPlanner.ROBOT_CONFIG.hasValidConfig()); // Check that configs match GUI
 
         AutoBuilder.configure(PoseEstimator.getInstance()::getEstimatedPose, PoseEstimator.getInstance()::resetPose,
                 swerve::getRobotRelativeChassisSpeeds, (speeds, feedforwards) -> {
-                    swerve.driveChassisSpeeds(speeds, true);
-                }, PathPlanner.FOLLOWING_CONTROLLER, PathPlanner.ROBOT_CONFIG, RobotContainer::isRedAlliance);
+                    swerve.driveChassisSpeeds(speeds, false, true);
+                }, PathPlanner.FOLLOWING_CONTROLLER, PathPlanner.ROBOT_CONFIG, RobotContainer::isRedAlliance, swerve);
         
         NamedCommands.registerCommand("stopAll", allCommands.stopAll());
-        NamedCommands.registerCommand("startIntake", allCommands.intake());
-        // NamedCommands.registerCommand("stopIntake", allCommands.stopIntake());
+        NamedCommands.registerCommand("intake", allCommands.intake());
         NamedCommands.registerCommand("shoot", allCommands.shoot(shotControl::getRpm, shotControl::getHoodAngle));
 
         autoChooser = AutoBuilder.buildAutoChooser();
@@ -199,7 +200,7 @@ public class RobotContainer {
 
                     for (PathPlannerPath path : paths) {
                         for (Pose2d pose : path.getPathPoses()) {
-                            poses.add(FlippingUtil.flipFieldPose(pose));
+                            poses.add(isRedAlliance() ? FlippingUtil.flipFieldPose(pose) : pose);
                         }
                     }
                     field.getObject("Auto Trajectory").setPoses(poses);

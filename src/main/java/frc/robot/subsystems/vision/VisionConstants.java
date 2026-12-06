@@ -36,7 +36,7 @@ public class VisionConstants {
   public static CameraConfig[] CAMERAS = {
     new CameraConfig(
       "Front", 1.0,
-      new Transform3d(new Translation3d(-0.350636, -0.000163, 0.388949),
+      new Transform3d(new Translation3d(0.351, 0, 0.389),
       new Rotation3d(Degrees.of(0), Degrees.of(-22.5), Degrees.of(0))),
       new SimCameraProperties()
     ),
@@ -48,7 +48,7 @@ public class VisionConstants {
     ),
     new CameraConfig(
       "Right", 1.0,
-      new Transform3d(new Translation3d(-0.155, -0.2, 0.605),
+      new Transform3d(new Translation3d(0.058, 0.316, 0.126), // Need to measure from the model
       new Rotation3d(Degrees.of(.0), Degrees.of(-22.5), Degrees.of(-90))),
       new SimCameraProperties()
     )
