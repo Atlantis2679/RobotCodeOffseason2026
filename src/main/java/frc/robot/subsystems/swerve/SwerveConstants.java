@@ -94,8 +94,8 @@ public final class SwerveConstants {
                 PathPlanner.MOMENT_OF_INERTIA,
                 MODULES_CONFIG, MODULES_LOCATIONS);
 
-        public static final PIDConstants TRANSLATION_PID = new PIDConstants(7, 0, 0.1);
-        public static final PIDConstants ROTATION_PID = new PIDConstants(0.04, 0.1, 0.005);
+        public static final PIDConstants TRANSLATION_PID = new PIDConstants(5, 0, 0);
+        public static final PIDConstants ROTATION_PID = new PIDConstants(0, 0, 0);
 
         public static final PathFollowingController FOLLOWING_CONTROLLER = new PPHolonomicDriveController(
                 TRANSLATION_PID, ROTATION_PID);

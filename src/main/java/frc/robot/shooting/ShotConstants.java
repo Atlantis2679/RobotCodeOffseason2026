@@ -36,8 +36,8 @@ public final class ShotConstants {
         CONFIG.launcherOffsetY = 0.0;
     }
 
-    public static final Angle MAX_ANGLE_DEG = HoodConstants.MAX_ANGLE;
-    public static final Angle MIN_ANGLE_DEG = HoodConstants.MIN_ANGLE;
+    public static final Angle MIN_ANGLE = Degrees.of(90).minus(HoodConstants.MAX_ANGLE);
+    public static final Angle MAX_ANGLE = Degrees.of(90).minus(HoodConstants.MIN_ANGLE);
     public static final Angle ANGLE_STEP = Degrees.one();
 
     public static final double POSE_CONFIDENCE = 0.9;

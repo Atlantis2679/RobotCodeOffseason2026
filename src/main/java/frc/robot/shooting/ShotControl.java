@@ -3,8 +3,6 @@ package frc.robot.shooting;
 import static edu.wpi.first.units.Units.Degrees;
 import static edu.wpi.first.units.Units.RPM;
 import static frc.robot.shooting.ShotConstants.*;
-import static frc.robot.subsystems.hood.HoodConstants.MAX_ANGLE;
-import static frc.robot.subsystems.hood.HoodConstants.MIN_ANGLE;
 
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Translation2d;
@@ -39,7 +37,7 @@ public class ShotControl implements Tunable {
 
     public ShotControl() {
         sim = new ProjectileSimulator(PARAMETERS);
-        lut = sim.generateVariableAngleShotLUT(90 - MAX_ANGLE.in(Degrees), 90 - MIN_ANGLE.in(Degrees), ANGLE_STEP.in(Degrees));
+        lut = sim.generateVariableAngleShotLUT(MIN_ANGLE.in(Degrees), MAX_ANGLE.in(Degrees), ANGLE_STEP.in(Degrees));
         shotCalculator = new ShotCalculator(CONFIG);
         shotCalculator.loadShotLUT(lut);
     }

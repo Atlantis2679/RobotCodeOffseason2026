@@ -50,8 +50,6 @@ public final class RobotMap {
 
   public static final class DIO {
     public static final int SLAPTAKE_ENCODER_ID = 0;
-    public static final int HOOD_RELATIVE_A_ENCODER_ID = 9;
-    public static final int HOOD_RELATIVE_B_ENCODER_ID = 9;
     public static final int HOOD_ABSOLUTE_ENCODER_ID = 9;
   }
 }
