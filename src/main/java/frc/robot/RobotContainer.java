@@ -116,7 +116,8 @@ public class RobotContainer {
                         driverController::getRightY).fullTunable());
 
         driverController.start().onTrue(new InstantCommand(() -> {
-            PoseEstimator.getInstance().resetYawZero();
+            // Reset with intake facing driver and NOT shooter because Tomer wants:
+            PoseEstimator.getInstance().resetYaw(Rotation2d.fromDegrees(RobotContainer.isRedAlliance() ? 180 : 0));
         }));
     }
 
