@@ -21,7 +21,7 @@ public final class ShotConstants {
         0.51,
         0.1016,
         1.83,
-        0.4125, // This
+        0.4765, // This
         45.0,
         0.005,
         1500,

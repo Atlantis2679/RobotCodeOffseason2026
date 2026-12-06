@@ -95,7 +95,7 @@ public final class SwerveConstants {
                 MODULES_CONFIG, MODULES_LOCATIONS);
 
         public static final PIDConstants TRANSLATION_PID = new PIDConstants(5, 0, 0);
-        public static final PIDConstants ROTATION_PID = new PIDConstants(0, 0, 0);
+        public static final PIDConstants ROTATION_PID = new PIDConstants(5, 0, 0);
 
         public static final PathFollowingController FOLLOWING_CONTROLLER = new PPHolonomicDriveController(
                 TRANSLATION_PID, ROTATION_PID);

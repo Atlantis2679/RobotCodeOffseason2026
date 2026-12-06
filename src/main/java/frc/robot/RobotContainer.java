@@ -12,8 +12,10 @@ import com.pathplanner.lib.util.FlippingUtil;
 
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.wpilibj.Alert;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.PowerDistribution;
+import edu.wpi.first.wpilibj.Alert.AlertType;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
 // import edu.wpi.first.wpilibj.XboxController.Axis;
 import edu.wpi.first.wpilibj.smartdashboard.Field2d;
@@ -22,6 +24,7 @@ import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 // import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
+import edu.wpi.first.wpilibj2.command.ScheduleCommand;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 import frc.robot.allcommands.AllCommands;
 import frc.robot.shooting.ShotControl;
@@ -175,7 +178,9 @@ public class RobotContainer {
 
         SmartDashboard.putData(field);
 
-        PathPlanner.ROBOT_CONFIG.hasValidConfig(); // Check that configs match GUI
+        Alert autoNotMatching = new Alert("Auto config not matching GUI!", AlertType.kWarning);
+        autoNotMatching.set(PathPlanner.ROBOT_CONFIG.hasValidConfig()); // Check that configs match GUI
+        autoNotMatching.close();
 
         AutoBuilder.configure(PoseEstimator.getInstance()::getEstimatedPose, PoseEstimator.getInstance()::resetPose,
                 swerve::getRobotRelativeChassisSpeeds, (speeds, feedforwards) -> {
@@ -183,8 +188,8 @@ public class RobotContainer {
                 }, PathPlanner.FOLLOWING_CONTROLLER, PathPlanner.ROBOT_CONFIG, RobotContainer::isRedAlliance);
         
         NamedCommands.registerCommand("stopAll", allCommands.stopAll());
-        NamedCommands.registerCommand("startIntake", allCommands.intake());
-        // NamedCommands.registerCommand("stopIntake", allCommands.stopIntake());
+        NamedCommands.registerCommand("startIntake", new ScheduleCommand(allCommands.intake()));
+        NamedCommands.registerCommand("stopIntake", new ScheduleCommand(allCommands.stopIntake()));
         NamedCommands.registerCommand("shoot", allCommands.shoot(shotControl::getRpm, shotControl::getHoodAngle));
 
         autoChooser = AutoBuilder.buildAutoChooser();
