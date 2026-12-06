@@ -179,13 +179,13 @@ public class RobotContainer {
         SmartDashboard.putData(field);
 
         Alert autoNotMatching = new Alert("Auto config not matching GUI!", AlertType.kWarning);
-        autoNotMatching.set(PathPlanner.ROBOT_CONFIG.hasValidConfig()); // Check that configs match GUI
+        autoNotMatching.set(!PathPlanner.ROBOT_CONFIG.hasValidConfig()); // Check that configs match GUI
         autoNotMatching.close();
 
         AutoBuilder.configure(PoseEstimator.getInstance()::getEstimatedPose, PoseEstimator.getInstance()::resetPose,
                 swerve::getRobotRelativeChassisSpeeds, (speeds, feedforwards) -> {
-                    swerve.driveChassisSpeeds(speeds, true);
-                }, PathPlanner.FOLLOWING_CONTROLLER, PathPlanner.ROBOT_CONFIG, RobotContainer::isRedAlliance);
+                    swerve.driveChassisSpeeds(speeds, false, true);
+                }, PathPlanner.FOLLOWING_CONTROLLER, PathPlanner.ROBOT_CONFIG, RobotContainer::isRedAlliance, swerve);
         
         NamedCommands.registerCommand("stopAll", allCommands.stopAll());
         NamedCommands.registerCommand("startIntake", new ScheduleCommand(allCommands.intake()));
@@ -204,7 +204,7 @@ public class RobotContainer {
 
                     for (PathPlannerPath path : paths) {
                         for (Pose2d pose : path.getPathPoses()) {
-                            poses.add(FlippingUtil.flipFieldPose(pose));
+                            poses.add(isRedAlliance() ? FlippingUtil.flipFieldPose(pose) : pose);
                         }
                     }
                     field.getObject("Auto Trajectory").setPoses(poses);

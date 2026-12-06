@@ -105,21 +105,21 @@ public class Swerve extends SubsystemBase implements Tunable {
         vAngleRandiansPS, PoseEstimator.getInstance().getEstimatedPose().getRotation())
         : new ChassisSpeeds(vxSpeedMPS, vySpeedMPS, vAngleRandiansPS);
 
-    driveChassisSpeeds(targetChassisSpeeds, useVoltage);
+    driveChassisSpeeds(targetChassisSpeeds, true, useVoltage);
   }
 
   public void stop() {
     drive(0, 0, 0, false, true);
   }
 
-  public void driveChassisSpeeds(ChassisSpeeds speeds, boolean useVoltage) {
+  public void driveChassisSpeeds(ChassisSpeeds speeds, boolean preventJittering, boolean useVoltage) {
     fieldsTable.recordOutput("Modules Target Chassis Speeds", speeds);
 
     SwerveModuleState[] swerveModuleStates = kinematics.toSwerveModuleStates(speeds);
 
     SwerveDriveKinematics.desaturateWheelSpeeds(swerveModuleStates, Modules.MAX_SPEED_MPS);
 
-    setModulesState(swerveModuleStates, true, true, useVoltage);
+    setModulesState(swerveModuleStates, true, preventJittering, useVoltage);
   }
 
   public void resetModulesToAbsoulte() {
