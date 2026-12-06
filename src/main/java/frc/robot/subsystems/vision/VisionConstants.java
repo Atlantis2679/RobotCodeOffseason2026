@@ -36,14 +36,20 @@ public class VisionConstants {
   public static CameraConfig[] CAMERAS = {
     new CameraConfig(
       "Front", 1.0,
-      new Transform3d(new Translation3d(0.297, 0.155, 0.177),
-      new Rotation3d(Degrees.of(0), Degrees.of(-48), Degrees.of(-22.5))),
+      new Transform3d(new Translation3d(-0.350636, -0.000163, 0.388949),
+      new Rotation3d(Degrees.of(0), Degrees.of(-22.5), Degrees.of(0))),
       new SimCameraProperties()
     ),
     new CameraConfig(
-      "Side", 1.0,
+      "Left", 1.0,
+      new Transform3d(new Translation3d(0.058, -0.316, 0.126),
+      new Rotation3d(Degrees.of(.0), Degrees.of(-22.5), Degrees.of(90))),
+      new SimCameraProperties()
+    ),
+    new CameraConfig(
+      "Right", 1.0,
       new Transform3d(new Translation3d(-0.155, -0.2, 0.605),
-      new Rotation3d(Degrees.of(.0), Degrees.of(5), Degrees.of(-90))),
+      new Rotation3d(Degrees.of(.0), Degrees.of(-22.5), Degrees.of(-90))),
       new SimCameraProperties()
     )
   };

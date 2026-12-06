@@ -19,17 +19,18 @@ import static edu.wpi.first.units.Units.Volts;
 import static frc.robot.subsystems.slaptake.SlaptakeConstants.*;
 
 public class SlaptakeIOTalonFX extends SlaptakeIO {
-    private TalonFX motor = new TalonFX(RobotMap.CANBUS.SLAPTAKE_ID);
-    private DutyCycleEncoder encoder = new DutyCycleEncoder(RobotMap.DIO.SLAPTAKE_ENCODER_ID);
-    private VoltageOut voltageControl = new VoltageOut(Volts.zero());
+    private final TalonFX motor = new TalonFX(RobotMap.CANBUS.SLAPTAKE_ID);
+    private final TalonFXConfiguration motorConfig = new TalonFXConfiguration();
+    private final DutyCycleEncoder encoder = new DutyCycleEncoder(RobotMap.DIO.SLAPTAKE_ENCODER_ID);
+    private final VoltageOut voltageControl = new VoltageOut(Volts.zero());
     
     public SlaptakeIOTalonFX(LogFieldsTable fieldsTable){
         super(fieldsTable);
-        TalonFXConfiguration config = new TalonFXConfiguration();
-        config.CurrentLimits.StatorCurrentLimitEnable = true;
-        config.CurrentLimits.StatorCurrentLimit = CURRENT_LIMIT.in(Amps);
-        config.MotorOutput.NeutralMode = NeutralModeValue.Brake;
-        PhoenixUtils.tryUntilOk(5, () -> motor.getConfigurator().apply(config));
+        
+        motorConfig.CurrentLimits.StatorCurrentLimitEnable = true;
+        motorConfig.CurrentLimits.StatorCurrentLimit = CURRENT_LIMIT.in(Amps);
+        motorConfig.MotorOutput.NeutralMode = NeutralModeValue.Brake;
+        PhoenixUtils.tryUntilOk(5, () -> motor.getConfigurator().apply(motorConfig));
     }
 
     @Override

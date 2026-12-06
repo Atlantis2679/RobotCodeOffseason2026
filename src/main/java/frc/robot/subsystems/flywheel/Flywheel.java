@@ -10,6 +10,7 @@ import edu.wpi.first.units.AngularVelocityUnit;
 import edu.wpi.first.units.VoltageUnit;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Voltage;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Robot;
 import frc.robot.subsystems.flywheel.io.FlywheelIO;
@@ -32,6 +33,8 @@ public class Flywheel extends SubsystemBase {
 
     @Override
     public void periodic() {
+        fieldsTable.recordOutput("Is At Velocity", isAtVelocity(desiredVelocity));
+        SmartDashboard.putBoolean("Is At Velocity", isAtVelocity(desiredVelocity));
         fieldsTable.recordOutput("Desired Voltage", desiredVoltage);
         fieldsTable.recordOutput("Desired Velocity", desiredVelocity);
         fieldsTable.recordOutput("Current Command",

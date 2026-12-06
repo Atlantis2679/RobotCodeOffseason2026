@@ -42,6 +42,7 @@ public class FlywheelIOTalonFX extends FlywheelIO {
         TalonFXConfiguration motorConfig = new TalonFXConfiguration();
 
         MotorOutputConfigs motorOutputConfigs = motorConfig.MotorOutput;
+        motorOutputConfigs.Inverted = InvertedValue.CounterClockwise_Positive;
         motorOutputConfigs.NeutralMode = NeutralModeValue.Coast;
 
         motorConfig.CurrentLimits.StatorCurrentLimitEnable = true;
@@ -53,22 +54,23 @@ public class FlywheelIOTalonFX extends FlywheelIO {
 
         motorConfig.Feedback.SensorToMechanismRatio = GEAR_RATIO;
 
-        motorConfig.MotorOutput.Inverted = InvertedValue.CounterClockwise_Positive;
-
         motorSlot0Configs = motorConfig.Slot0;
         motorSlot0Configs.kS = kS;
         motorSlot0Configs.kV = kV;
+        motorSlot0Configs.kA = kA;
         motorSlot0Configs.kP = kP;
 
         PhoenixUtils.tryUntilOk(5, () -> motor1.getConfigurator().apply(motorConfig));
         PhoenixUtils.tryUntilOk(5, () -> motor2.getConfigurator().apply(motorConfig));
-        PhoenixUtils.tryUntilOk(5, () -> motor3.getConfigurator().apply(motorConfig));
-        PhoenixUtils.tryUntilOk(5, () -> motor4.getConfigurator().apply(motorConfig));
+        PhoenixUtils.tryUntilOk(5, () -> motor3.getConfigurator().apply(motorConfig
+            .withMotorOutput(motorOutputConfigs.withInverted(InvertedValue.Clockwise_Positive))));
+        PhoenixUtils.tryUntilOk(5, () -> motor4.getConfigurator().apply(motorConfig
+            .withMotorOutput(motorOutputConfigs.withInverted(InvertedValue.Clockwise_Positive))));
 
         int leaderId = motor1.getDeviceID();
         motor2.setControl(new Follower(leaderId, MotorAlignmentValue.Aligned));
-        motor3.setControl(new Follower(leaderId, MotorAlignmentValue.Aligned));
-        motor4.setControl(new Follower(leaderId, MotorAlignmentValue.Aligned));
+        motor3.setControl(new Follower(leaderId, MotorAlignmentValue.Opposed));
+        motor4.setControl(new Follower(leaderId, MotorAlignmentValue.Opposed));
     }
 
     @Override

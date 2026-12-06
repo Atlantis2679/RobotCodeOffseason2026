@@ -28,7 +28,8 @@ public class VisionAprilTagsIOPhoton extends VisionAprilTagsIO {
     public VisionAprilTagsIOPhoton(LogFieldsTable fieldsTable, CameraConfig cameraConfig, PeriodicAlertsGroup alertsGroup) {
         super(fieldsTable.getSubTable(cameraConfig.name()));
 
-        this.camera = new PhotonCamera(cameraConfig.name());
+        camera = new PhotonCamera(cameraConfig.name());
+        camera.setFPSLimit(-1);
 
         if (Robot.isSimulation()) {
             PhotonCameraSim photonCameraSim = new PhotonCameraSim(camera, cameraConfig.simCameraProperties());

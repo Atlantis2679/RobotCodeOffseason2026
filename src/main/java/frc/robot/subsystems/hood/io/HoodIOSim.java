@@ -24,11 +24,8 @@ public class HoodIOSim extends HoodIO {
     }
 
     @Override
-    public void setAngle(Angle angle) {}
+    public void setCurrentLimit(Current newCurrentLimit) {}
 
     @Override
-    public void setOpenLoopVoltage(Voltage voltage) {}
-
-    @Override
-    public void coast() {}
+    public void setVoltage(Voltage voltage) {}
 }

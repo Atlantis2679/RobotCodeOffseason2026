@@ -104,6 +104,7 @@ public class Robot extends LoggedRobot {
         TunablesManager.update();
         PeriodicAlertsManager.update();
         CommandScheduler.getInstance().run();
+        robotContainer.periodicUpdate();
         Logger.recordOutput("Tuning Mode", TunablesManager.isEnabled());
     }
 

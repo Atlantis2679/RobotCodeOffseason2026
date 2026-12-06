@@ -21,7 +21,7 @@ public class RollerCommands {
     }
 
     public Command spin(Supplier<Voltage> voltage) {
-        return roller.run(() -> roller.setVoltage(voltage.get())).withName("spin");
+        return roller.run(() -> roller.setVoltage(voltage.get())).finallyDo(roller::stop).withName("spin");
     }
 
     public Command spin(Voltage voltage) {
@@ -32,7 +32,7 @@ public class RollerCommands {
         return TunableCommand.wrap((tunablesTable) -> {
             DoubleHolder voltage = new DoubleHolder(0);
             tunablesTable.addNumber("Voltage (Volts)", voltage::get, voltage::set);
-            return spin(Volts.of(voltage.get())).withName("tunableSetVoltage");
+            return spin(() -> Volts.of(voltage.get())).withName("tunableSetVoltage");
         });
     }
 

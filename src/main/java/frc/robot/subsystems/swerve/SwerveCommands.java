@@ -4,26 +4,39 @@ import static frc.robot.subsystems.swerve.SwerveConstants.Modules.MAX_SPEED_MPS;
 
 import java.util.function.BooleanSupplier;
 import java.util.function.DoubleSupplier;
+import java.util.function.Supplier;
 
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.kinematics.SwerveModuleState;
+import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.RunCommand;
+import team2679.atlantiskit.tunables.TunablesManager;
 import team2679.atlantiskit.tunables.extensions.TunableCommand;
 import team2679.atlantiskit.valueholders.BooleanHolder;
+import team2679.atlantiskit.valueholders.DoubleHolder;
 
 public class SwerveCommands {
   private final Swerve swerve;
 
   public SwerveCommands(Swerve swerve) {
     this.swerve = swerve;
+    TunablesManager.add(swerve.getName() + "/tunableDriveForward", tunableDriveForward().fullTunable());
   }
 
   public TunableCommand driverController(DoubleSupplier forwardSupplier, DoubleSupplier sidewaysSupplier,
-      DoubleSupplier rotationSupplier, BooleanSupplier isFieldRelativeSupplier, BooleanSupplier isSensetiveMode) {
+      DoubleSupplier rotationSupplier, Supplier<Angle> autoTurnAngle, BooleanSupplier autoTurn, BooleanSupplier isFieldRelativeSupplier, BooleanSupplier isSensetiveMode) {
 
     return new SwerveDriverController(swerve, forwardSupplier, sidewaysSupplier, rotationSupplier,
-        isFieldRelativeSupplier, isSensetiveMode);
+        autoTurnAngle, autoTurn, isFieldRelativeSupplier, isSensetiveMode);
+  }
+
+  public TunableCommand tunableDriveForward() {
+    return TunableCommand.wrap((tunablesTable) -> {
+      DoubleHolder forwardPrecentage = new DoubleHolder(0);
+      tunablesTable.addNumber("forwardPrecentage", forwardPrecentage::get, forwardPrecentage::set);
+      return driveForward(forwardPrecentage::get);
+    });
   }
 
   public Command driveForward(DoubleSupplier forwardPrecentageSupplier) {

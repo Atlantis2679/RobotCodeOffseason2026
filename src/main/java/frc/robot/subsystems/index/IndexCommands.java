@@ -20,30 +20,25 @@ public class IndexCommands {
         TunablesManager.add("TunableSetVoltages/IndexSetVoltage", tunableSetVoltage().fullTunable());
     }
 
-    public Command spinBoth(Supplier<Voltage> feederVolt, Supplier<Voltage> hopperVolt){
+    public Command spin(Supplier<Voltage> voltage){
         return index.run(() -> {
-            index.setFeederVolt(feederVolt.get());
-            index.setHopperVolt(feederVolt.get());  
-        }).finallyDo(index::stop).withName("Index spin both motors");
+            index.setVoltage(voltage.get());
+        }).finallyDo(index::stop).withName("Spin");
     }
 
-    public Command spinBoth(Voltage feederVolt, Voltage hopperVolt) {
-        return spinBoth(() -> feederVolt, () -> hopperVolt);
+    public Command spin(Voltage voltage) {
+        return spin(() -> voltage);
     }
 
-    public Command manualController(DoubleSupplier feederSpeed, DoubleSupplier hopperSpeed){
-        return spinBoth(() -> MAX_FEEDER_VOLT.times(feederSpeed.getAsDouble()),
-                        () -> MAX_HOPPER_VOLT.times(hopperSpeed.getAsDouble()))
-                .withName("manual index controller");
+    public Command manualController(DoubleSupplier speed){
+        return spin(() -> MAX_VOLTAGE.times(speed.getAsDouble())).withName("Manual Index Controller");
     }
 
     public TunableCommand tunableSetVoltage() {
         return TunableCommand.wrap((tunablesTable) -> {
-            DoubleHolder voltageFeeder = tunablesTable.addNumber("Feeder Voltage (Volts)", 0.0);
-            DoubleHolder voltageHopper = tunablesTable.addNumber("Hopper Voltage (Volts)", 0.0);
+            DoubleHolder voltage = tunablesTable.addNumber("Voltage (Volts)", 0.0);
 
-            return spinBoth(Volts.of(voltageFeeder.get()),
-                            Volts.of(voltageHopper.get())).withName("tunableSetVoltage");
+            return spin(() -> Volts.of(voltage.get())).withName("tunableSetVoltage");
         });
     }
 }
