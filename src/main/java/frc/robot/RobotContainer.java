@@ -124,44 +124,29 @@ public class RobotContainer {
     public void configureOperator() {
         TunablesManager.add("Shot Control", shotControl);
 
-        operatorController.x().whileTrue(allCommands.intake());
-        operatorController.a().whileTrue(allCommands.delivery());
-
+        operatorController.leftTrigger().whileTrue(allCommands.intake());
+        operatorController.y().whileTrue(allCommands.delivery(operatorController::getRightY, operatorController::getLeftY,
+            operatorController.povRight().or(operatorController.povLeft()), operatorController.povLeft()));
+        operatorController.a().whileTrue(allCommands.rehomeHood());
         hood.setDefaultCommand(allCommands.hoodFollow(() -> HoodConstants.MIN_ANGLE));
+        index.setDefaultCommand(allCommands.manualIndex(operatorController::getRightY));
+        roller.setDefaultCommand(allCommands.manualRoller(operatorController::getLeftY));
 
         Command shotCommand = CommandsUtils.dynamicSwitchBetweenCommands(
             shotControl::shoot,
-            allCommands.shoot(shotControl::getRpm, shotControl::getHoodAngle),
+            allCommands.shoot(shotControl::getRpm, shotControl::getHoodAngle, operatorController::getRightY, operatorController::getLeftY,
+                operatorController.povRight().or(operatorController.povLeft()), operatorController.povLeft()),
             allCommands.getReadyToShoot(shotControl::getRpm, shotControl::getHoodAngle));
         
         operatorController.rightTrigger().whileTrue(shotCommand);
 
-        // operatorController.leftBumper().whileTrue(allCommands.manualController(
-        //     () -> operatorController.getRightTriggerAxis() * (operatorController.rightBumper().getAsBoolean() ? -1 : 1),
-        //     () -> {
-        //         if (operatorController.y().getAsBoolean()) return 0.2;
-        //         if (operatorController.b().getAsBoolean()) return -0.2;
-        //         return 0;
-        //     },
-        //     operatorController::getRightY,
-        //     operatorController::getRightX,
-        //     operatorController::getLeftY));
+        operatorController.povLeft().whileTrue(allCommands.closeSlptake());
+        operatorController.povRight().whileTrue(allCommands.openSlaptake());
 
-        operatorController.povLeft().whileTrue(allCommands.openSlaptake());
-        operatorController.povRight().whileTrue(allCommands.closeSlptake());
         operatorController.povUp().onTrue(new InstantCommand(() -> shotControl.adjustRpmOffset(25)).ignoringDisable(true));
         operatorController.povDown().onTrue(new InstantCommand(() -> shotControl.adjustRpmOffset(-25)).ignoringDisable(true));
-        operatorController.y().and(operatorController.leftBumper().negate()).onTrue(new InstantCommand(() -> shotControl.adjustHoodOffset(2.5)).ignoringDisable(true));
-        operatorController.b().and(operatorController.leftBumper().negate()).onTrue(new InstantCommand(() -> shotControl.adjustHoodOffset(-2.5)).ignoringDisable(true));
-
-        // operatorController.axisGreaterThan(Axis.kRightY.value, 0.1).whileTrue(allCommands.manualFourbar(() -> -operatorController.getRightY()));
-        // operatorController.axisLessThan(Axis.kRightY.value, -0.1).whileTrue(allCommands.manualFourbar(() -> -operatorController.getRightY()));
-        // operatorController.axisGreaterThan(Axis.kRightX.value, 0.1).whileTrue(allCommands.manualRoller(operatorController::getRightX));
-        // operatorController.axisLessThan(Axis.kRightX.value, -0.1).whileTrue(allCommands.manualRoller(operatorController::getRightX));
-        // operatorController.axisGreaterThan(Axis.kLeftY.value, 0.1).whileTrue(allCommands.manualIndex(() -> -operatorController.getLeftY()));
-        // operatorController.axisLessThan(Axis.kLeftY.value, -0.1).whileTrue(allCommands.manualIndex(() -> -operatorController.getLeftY()));
-
-        operatorController.leftStick().onTrue(allCommands.rehomeHood());
+        operatorController.x().onTrue(new InstantCommand(() -> shotControl.adjustHoodOffset(-2.5)));
+        operatorController.b().onTrue(new InstantCommand(() -> shotControl.adjustHoodOffset(2.5)));
 
         TunablesManager.add("Tunable Shoot Command", allCommands.tunableShoot().fullTunable());
     }
@@ -186,10 +171,10 @@ public class RobotContainer {
         
         NamedCommands.registerCommand("stopAll", allCommands.stopAll());
         NamedCommands.registerCommand("intake", allCommands.intake());
-        NamedCommands.registerCommand("shoot", allCommands.shoot(shotControl::getRpm, shotControl::getHoodAngle));
+        NamedCommands.registerCommand("shoot", allCommands.shoot(shotControl::getRpm, shotControl::getHoodAngle, () -> 0, () -> 0, () -> false, () -> false));
 
         autoChooser = AutoBuilder.buildAutoChooser();
-        autoChooser.addOption("Just Shoot Mid", allCommands.shoot(shotControl::getRpm, shotControl::getHoodAngle));
+        autoChooser.addOption("Just Shoot Mid", allCommands.shoot(shotControl::getRpm, shotControl::getHoodAngle, () -> 0, () -> 0, () -> false, () -> false));
         SmartDashboard.putData("Auto Chooser", autoChooser);
 
         autoChooser.onChange((command) -> {

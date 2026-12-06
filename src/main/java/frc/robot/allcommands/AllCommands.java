@@ -25,8 +25,10 @@ import frc.robot.subsystems.hood.Hood;
 import frc.robot.subsystems.hood.HoodCommands;
 import frc.robot.subsystems.index.Index;
 import frc.robot.subsystems.index.IndexCommands;
+import frc.robot.subsystems.index.IndexConstants;
 import frc.robot.subsystems.roller.Roller;
 import frc.robot.subsystems.roller.RollerCommands;
+import frc.robot.subsystems.roller.RollerConstants;
 import frc.robot.subsystems.slaptake.Slaptake;
 import frc.robot.subsystems.slaptake.SlaptakeCommands;
 import frc.robot.utils.CommandsUtils;
@@ -87,6 +89,14 @@ public class AllCommands {
         return hoodCMDs.rehoming();
     }
 
+    public Command manualIndex(DoubleSupplier percentageVoltage) {
+        return indexCMDs.manualController(percentageVoltage);
+    }
+
+    public Command manualRoller(DoubleSupplier percentageVoltage) {
+        return rollerCMDs.manualController(percentageVoltage);
+    }
+
     public Command getReadyToShoot(Supplier<AngularVelocity> flywheelVelocity, Supplier<Angle> hoodAngle) {
         return Commands.parallel(
             flywheelCMDS.reachVelocity(flywheelVelocity),
@@ -95,7 +105,8 @@ public class AllCommands {
     }
 
     private Command shotWithParams(Supplier<AngularVelocity> flywheelVelocity, Supplier<Angle> hoodAngle,
-        Supplier<Voltage> indexVoltage, Supplier<Voltage> rollerVoltage, Supplier<Time> slaptakeOpenTime, Supplier<Time> slaptakeCloseTime) {
+        Supplier<Voltage> indexVoltage, Supplier<Voltage> rollerVoltage,
+        Supplier<Time> slaptakeOpenTime, Supplier<Time> slaptakeCloseTime, BooleanSupplier slaptakeOverride, BooleanSupplier slaptakeOverrideClose) {
         BooleanSupplier ready = new Trigger(
             () -> flywheel.isAtVelocity(flywheelVelocity.get()) && hood.isAtAngle(hoodAngle.get()))
             .debounce(0.15, DebounceType.kFalling);
@@ -106,27 +117,35 @@ public class AllCommands {
                     ready,
                     Commands.parallel(
                         indexCMDs.spin(indexVoltage),
-                        Commands.repeatingSequence(
-                            slaptakeCMDs.close().withTimeout(slaptakeCloseTime.get()),
-                            slaptakeCMDs.open().withTimeout(slaptakeOpenTime.get())),
+                        CommandsUtils.dynamicSwitchBetweenCommands(
+                            slaptakeOverride,
+                            CommandsUtils.dynamicSwitchBetweenCommands(slaptakeOverrideClose, slaptakeCMDs.close(), slaptakeCMDs.open()),
+                            Commands.repeatingSequence(
+                                slaptakeCMDs.close().withTimeout(slaptakeCloseTime.get()),
+                                slaptakeCMDs.open().withTimeout(slaptakeOpenTime.get()))
+                        ),
                         rollerCMDs.spin(rollerVoltage)),
                     indexCMDs.spin(INDEX_BACKWARDS_VOLTAGE)))
         ).withName("Shoot");
     }
 
-    public Command shoot(Supplier<AngularVelocity> flywheelVelocity, Supplier<Angle> hoodAngle) {
+    public Command shoot(Supplier<AngularVelocity> flywheelVelocity, Supplier<Angle> hoodAngle,
+        DoubleSupplier indexPercentage, DoubleSupplier rollerPercentage,
+        BooleanSupplier slaptakeOverride, BooleanSupplier slaptakeOverrideClose) {
         return shotWithParams(
             flywheelVelocity,
             hoodAngle,
-            () -> INDEX_VOLTAGE,
-            () -> ROLLER_VOLTAGE,
+            () -> indexPercentage.getAsDouble() > 0 ? IndexConstants.MAX_VOLTAGE.times(indexPercentage.getAsDouble())  : INDEX_VOLTAGE,
+            () -> rollerPercentage.getAsDouble() > 0 ? RollerConstants.MAX_VOLTAGE.times(rollerPercentage.getAsDouble())  : ROLLER_VOLTAGE,
             () -> SLAPTAKE_OPEN_TIME_SHOOT,
-            () -> SLAPTAKE_CLOSE_TIME_SHOOT
+            () -> SLAPTAKE_CLOSE_TIME_SHOOT,
+            slaptakeOverride,
+            slaptakeOverrideClose
         );
     }
 
-    public Command delivery() {
-        return shoot(() -> FlywheelConstants.MAX_VELOCITY, () -> Degrees.of(45));
+    public Command delivery(DoubleSupplier indexPercentage, DoubleSupplier rollerPercentage, BooleanSupplier slaptakeOverride, BooleanSupplier slaptakeOverrideClose) {
+        return shoot(() -> FlywheelConstants.MAX_VELOCITY, () -> Degrees.of(45), indexPercentage, rollerPercentage, slaptakeOverride, slaptakeOverrideClose).withName("delivery");
     }
     
     public TunableCommand tunableShoot() {
@@ -143,20 +162,11 @@ public class AllCommands {
                 () -> Volts.of(indexVoltageHolder.get()),
                 () -> Volts.of(rollerVoltageHolder.get()),
                 () -> Seconds.of(slaptakeOpenTime.get()),
-                () -> Seconds.of(slaptakeCloseTime.get())
+                () -> Seconds.of(slaptakeCloseTime.get()),
+                () -> false,
+                () -> false
             ).withName("tunableShoot");
         });
-    }
-
-    public Command manualController(DoubleSupplier flywheelSpeed, DoubleSupplier indexSpeed,
-        DoubleSupplier slaptakeSpeed, DoubleSupplier rollerSpeed, DoubleSupplier hoodSpeed) {
-            return Commands.parallel(
-                flywheelCMDS.manualController(flywheelSpeed),
-                indexCMDs.manualController(indexSpeed),
-                slaptakeCMDs.manualController(slaptakeSpeed),
-                rollerCMDs.manualController(rollerSpeed),
-                hoodCMDs.manualController(hoodSpeed)
-            ).withName("manualController");
     }
 
     public Command stopAll() {
