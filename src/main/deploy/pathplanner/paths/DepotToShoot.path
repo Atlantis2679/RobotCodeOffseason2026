@@ -16,12 +16,12 @@
     },
     {
       "anchor": {
-        "x": 2.8,
-        "y": 7.3
+        "x": 3.0,
+        "y": 5.4
       },
       "prevControl": {
-        "x": 2.55,
-        "y": 7.3
+        "x": 2.75,
+        "y": 5.4
       },
       "nextControl": null,
       "isLocked": false,

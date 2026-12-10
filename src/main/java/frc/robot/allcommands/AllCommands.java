@@ -89,12 +89,21 @@ public class AllCommands {
         return hoodCMDs.rehoming();
     }
 
+    public Command shootSetpoint(DoubleSupplier indexPercentage, DoubleSupplier rollerPercentage,
+        BooleanSupplier slaptakeOverride, BooleanSupplier slaptakeOverrideClose) {
+        return shoot(() -> SETPOINT_VELOCITY, () -> SETPOINT_ANGLE, indexPercentage, rollerPercentage, slaptakeOverride, slaptakeOverrideClose);
+    }
+
     public Command manualIndex(DoubleSupplier percentageVoltage) {
         return indexCMDs.manualController(percentageVoltage);
     }
 
     public Command manualRoller(DoubleSupplier percentageVoltage) {
         return rollerCMDs.manualController(percentageVoltage);
+    }
+
+    public Command manualFlywheel(DoubleSupplier percentageVoltage) {
+        return flywheelCMDS.manualController(percentageVoltage);
     }
 
     public Command getReadyToShoot(Supplier<AngularVelocity> flywheelVelocity, Supplier<Angle> hoodAngle) {
