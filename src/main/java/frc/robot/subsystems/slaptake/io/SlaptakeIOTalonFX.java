@@ -50,6 +50,6 @@ public class SlaptakeIOTalonFX extends SlaptakeIO {
 
     @Override
     public void setVoltage(Voltage voltage) {
-        motor.setControl(voltageControl.withOutput(voltage));
+        // motor.setControl(voltageControl.withOutput(voltage));
     }
 }
